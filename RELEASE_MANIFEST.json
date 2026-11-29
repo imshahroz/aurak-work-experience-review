@@ -1,0 +1,498 @@
+{
+ "version": "1.17.0",
+ "release_date": "2026-11-30",
+ "files": {
+  ".dockerignore": {
+   "bytes": 111,
+   "sha256": "e72963bc413083a9e1699940ba3a161559e9fae843dba96573c5b7b56246e0e8"
+  },
+  ".gitignore": {
+   "bytes": 110,
+   "sha256": "5383d169b844f4d3b7c400c9835fbcdf1afb64a9a744bc7f09924b4c91a82ddc"
+  },
+  "CHANGELOG.md": {
+   "bytes": 23695,
+   "sha256": "9862f62c5c77fcc61e90d2b240b3e7d8eaf33cd756846cce3069c4a207882063"
+  },
+  "DEPLOY_REVIEW.md": {
+   "bytes": 5607,
+   "sha256": "6c2fb9fac1118b3c5eb887b2c48613d9e4c07b41411f3b05b534b3601eccb65d"
+  },
+  "Dockerfile": {
+   "bytes": 327,
+   "sha256": "3c10f7e5d50ac74d29bc17777d4d3c78588e9b63c2e8422ac63315ef9f2ab37b"
+  },
+  "FEATURES.md": {
+   "bytes": 654,
+   "sha256": "d20f8f917f171ae8174741e12e632e5a6c0ee97423710111b2682da686cd01e9"
+  },
+  "NAMING_MAP.md": {
+   "bytes": 5736,
+   "sha256": "e364de311d8f6505e3b762f629d67ef667844a9cd4a9002b5c53f590e59c79a1"
+  },
+  "README.md": {
+   "bytes": 28153,
+   "sha256": "5065f0e7942eeeaa1482e9c82cb1a47afc804878fbb6b3241677d655307806a7"
+  },
+  "RELEASE_CHECKS.md": {
+   "bytes": 9076,
+   "sha256": "60a95e302d61581fe82c70bff71e009f555ee84f41a76a706d39910374f84d02"
+  },
+  "Start.bat": {
+   "bytes": 3038,
+   "sha256": "abdd23400f0c1580bfdd68f7e1c677ad6d1bea445bc8754c1b4774597f82af66"
+  },
+  "V1_12_NOTES.md": {
+   "bytes": 2374,
+   "sha256": "97e76034dae2782200d42f43b206cfb271aa120f1f6ae407aa6496619603c4da"
+  },
+  "V1_13_NOTES.md": {
+   "bytes": 4572,
+   "sha256": "047ca76933d488617488a8e5840f4fa55c8aaf06f442c34dbfe649cec958c144"
+  },
+  "VERSION.json": {
+   "bytes": 300,
+   "sha256": "065880d155704457b6af72bb208688446d7039d22a55c3b8bbf601b5b56d2f44"
+  },
+  "access.py": {
+   "bytes": 1272,
+   "sha256": "2577812d6ab4b8d57b2081ef98f4742e675bf9de619e72eeabaa915da7b569b8"
+  },
+  "app.py": {
+   "bytes": 58582,
+   "sha256": "686ddf943a47e0c438064b71a844ca62f2edd3e218e7f973915c7e9828e3f3fc"
+  },
+  "build_review_package.py": {
+   "bytes": 1449,
+   "sha256": "7fecadecea9f0ecf00ac7859551b789600d5234cd01d1a8df6de65771cbed153"
+  },
+  "campus.py": {
+   "bytes": 35504,
+   "sha256": "e8747bff5e8d0dbd07f8805387dde978e80cc6d266a53c078b2c0116e0246302"
+  },
+  "catalogue.py": {
+   "bytes": 18080,
+   "sha256": "b06cbe575679c5cbaa39fa9416cb55f6f57d7715d706f2f1da5bbfc18a70d4b4"
+  },
+  "data/Excel_Data_Template.xlsx": {
+   "bytes": 65785,
+   "sha256": "706299a812529474ffe567d0bc46710ddba71e125b22666a649edab4f2d596de"
+  },
+  "employers.py": {
+   "bytes": 5139,
+   "sha256": "7cd23509705be3b46721dfe6b5fe9dfed38684e75a1cbf81cb602f9fda68d78a"
+  },
+  "fixtures/starting.sqlite": {
+   "bytes": 397312,
+   "sha256": "2b0c7af2ff69363ffc2284752a4d849eed12947704ac24454723eb89f0bb4519"
+  },
+  "insights.py": {
+   "bytes": 17611,
+   "sha256": "98383819bce0a0f34c47850807c58be25d064678c1fe747d36c5c92af0e98e72"
+  },
+  "manual_templates.json": {
+   "bytes": 53008,
+   "sha256": "83a2bb9d9d51f0df00a5d2612bd0a1266f1f3d60498b6e71f5960b8bbf724d48"
+  },
+  "prototype.py": {
+   "bytes": 2488,
+   "sha256": "4b79b6d5eaa05c815be09cfd1cc373a966b8e2841e302e9c4e6625a20baf2cb5"
+  },
+  "readiness.py": {
+   "bytes": 6438,
+   "sha256": "ac0ce06340e3440fcd9b4e292ee35a953f6a142bb3ed4ad784a0ca988b3b0d7c"
+  },
+  "readiness_content.json": {
+   "bytes": 22545,
+   "sha256": "a4245f1d6d6a6de4e1975f1be5522d7100139a45cbba382a129ba0b20da563de"
+  },
+  "render.yaml": {
+   "bytes": 260,
+   "sha256": "501d3fbc700746fffb0ffd01bff5c00f2bb61ab47369a0e62676a12f8127ce4e"
+  },
+  "requirements.txt": {
+   "bytes": 119,
+   "sha256": "5b893a73a42f0afb3f962da40dd56295ccf891f6d01e0c83c36d5c025ffd7437"
+  },
+  "review_gate.py": {
+   "bytes": 2867,
+   "sha256": "08fe02f378e27b076f7d2c8e534c7a38add8e42e3e8166d9292934fb20b49807"
+  },
+  "review_server.py": {
+   "bytes": 401,
+   "sha256": "2c287768802abcf7d3160b213f9846ab6c7b72b951d1356a48d16238531103ef"
+  },
+  "setup_wizard.py": {
+   "bytes": 19677,
+   "sha256": "8a8cf2ded33461c91d3ff45d52a44bfc1b8155b52d3c26a11c914e28f5992874"
+  },
+  "static/accreditations/aacsb.png": {
+   "bytes": 106609,
+   "sha256": "b10e0e630f7aa9a8671358ab2fcf635c10e9ab61473f061d41661eef317d0e06"
+  },
+  "static/accreditations/abet.png": {
+   "bytes": 14611,
+   "sha256": "110592925eeba0ff67324aa2c1626ce70aba2299cc79ddb4fa1f5718f6b0fca8"
+  },
+  "static/accreditations/acca.png": {
+   "bytes": 10869,
+   "sha256": "bbcbd880f8a2ba9371f8593c788e23982dcb21655718d2a56b4cbf971b6d7691"
+  },
+  "static/accreditations/caa.png": {
+   "bytes": 85576,
+   "sha256": "fbebfb2de5dd34340581ef5a92eea743c3b70bdb9e2fab0f8247ae82f7dab3fc"
+  },
+  "static/accreditations/cfa.png": {
+   "bytes": 105569,
+   "sha256": "feeaa6df41e0f19ffd52d62423b90e34969350e84f4ebe7a04f4a6cc601b8d92"
+  },
+  "static/accreditations/qaa.png": {
+   "bytes": 85400,
+   "sha256": "d109391587be45eb7ec7917fbf28ff9ec2dbfa1e55d761dc67e9b76f3e5ff9b5"
+  },
+  "static/accreditations/sacscoc.png": {
+   "bytes": 29345,
+   "sha256": "a61fdfdab24310b6546d1e0354c7ca22fd691f78098d44d0f5b6d7136931cc0b"
+  },
+  "static/app.js": {
+   "bytes": 20397,
+   "sha256": "96fd89d6d51a1b6df86e7219c14ef0f181e9956f1ff4e821e8ee18fe1d0efdd4"
+  },
+  "static/aurak-campus.png": {
+   "bytes": 2685282,
+   "sha256": "c0ca66505f77c1810218d09457863da5eeacb995cb1e3db7174c21d8ee09f1e6"
+  },
+  "static/aurak-logo.png": {
+   "bytes": 33167,
+   "sha256": "05b9b76f3b3b053e0a0a3d00491d703260ffe0b2c1880d2b7f326b0fc58ef033"
+  },
+  "static/campus.css": {
+   "bytes": 7553,
+   "sha256": "a16a7c464fa336c2b82dad50d844ff5dd01c9717d300e0635bd034bb5cd3840b"
+  },
+  "static/campus.html": {
+   "bytes": 1163,
+   "sha256": "bcaba1e7cc175eebce9ddb0aeea612e263632083ff7e9b62195b559e189c0830"
+  },
+  "static/campus.js": {
+   "bytes": 19524,
+   "sha256": "f4eceb5ff83c11b961c7d1b70caf4cf07a2a0501196e2bc49ba549a2444d6241"
+  },
+  "static/career.js": {
+   "bytes": 4319,
+   "sha256": "b5bbc140dca7c0f2d22d836c91bf22b029e3f95eb1e9c9cba815dd8eb3e9da92"
+  },
+  "static/doc-labels.js": {
+   "bytes": 3376,
+   "sha256": "12bbda3e8a99cf9350fb7462dcbb8787b55c015d98fb17e87d6cc0af6eb620e4"
+  },
+  "static/executive.css": {
+   "bytes": 15507,
+   "sha256": "58cd7ddac84a89f3ab69ffa105c70422de2444d7773fec5a9324d5620e7a8769"
+  },
+  "static/executive.js": {
+   "bytes": 5592,
+   "sha256": "2451b53b539c4b2020e1267a39776cb4f478d9b0563b8079b5204fe1433c617f"
+  },
+  "static/explore.js": {
+   "bytes": 4109,
+   "sha256": "61c5aa990181ac42bdf62fdf6452301cfaeffee5de448b4c0675b7227fbfa54e"
+  },
+  "static/gulfnews-logo.png": {
+   "bytes": 18897,
+   "sha256": "905347451036c874d3c1046824fb9dd4c93d2dd65fd67a40e408cf2d3f965852"
+  },
+  "static/index.html": {
+   "bytes": 3452,
+   "sha256": "3d864ec1406620ca4971bef3105ce2fdd439a032d373f45b9749f88895f40da8"
+  },
+  "static/insights.css": {
+   "bytes": 7692,
+   "sha256": "342688afd14c4f579878f06a081da5f839c44c0f970df21123bd17e5f4d11d59"
+  },
+  "static/int101.js": {
+   "bytes": 7982,
+   "sha256": "ca877bf3429a1aa4ebe3719b6c4f565f5b4ac56550317f33a986eed2e8a96e89"
+  },
+  "static/journey.js": {
+   "bytes": 9543,
+   "sha256": "e1190c1dc7f1b986f9e7b9fc63740e47ce21508cd49bd4f720f26a801196c560"
+  },
+  "static/legacy-boot.js": {
+   "bytes": 834,
+   "sha256": "e4e786d4fccd791b5f3dd893dcf0ceb9dec2fc38c0d7fac3c231c96b7a415fb7"
+  },
+  "static/legacy-skin.css": {
+   "bytes": 2065,
+   "sha256": "f9721c292f44be251ac20c9f13daf108a79daf186d3e7dc15ec22f1aa2ded5aa"
+  },
+  "static/legacy.html": {
+   "bytes": 22746,
+   "sha256": "0e85248a2d2d568f4c6da75fc4ca6fc5264dd35d0e8d08230199adfb71d931b3"
+  },
+  "static/lesson-ui.js": {
+   "bytes": 5879,
+   "sha256": "fcf3a95fff6c5a132a07f7033ffc14e12040410e7ba1a6794f52e65cc09207b4"
+  },
+  "static/manager-v12.css": {
+   "bytes": 5325,
+   "sha256": "eb14bea4c8b971def162437c60edcc350399a2afee23f9ca4c67931db4d0a9df"
+  },
+  "static/manager.js": {
+   "bytes": 31798,
+   "sha256": "711bf1c08af253f1ca64df9be1c0ec2f196309c5380ac18ddacc81a1644c27e4"
+  },
+  "static/model.js": {
+   "bytes": 7353,
+   "sha256": "8ed2acc2ccf4aee4f132c0d80b9f4e1eea2a61b49005271990c36158d9c21d24"
+  },
+  "static/operations.css": {
+   "bytes": 2901,
+   "sha256": "f70c3afdcf8d760430130f69d5f37f323ff8dd59c12f7d1a30a51bec85e8dfb0"
+  },
+  "static/operations.js": {
+   "bytes": 38377,
+   "sha256": "3c44e31af19a12a53b28bfbd31ef62c7fe75a50f49becfa5aa6963e1bb225fe2"
+  },
+  "static/partner-logos/adnoc.png": {
+   "bytes": 8875,
+   "sha256": "0b8b212c23d0a849676a1fc7749b59bcf1eeb88a2acb8af1b54b79c7fafb1430"
+  },
+  "static/partner-logos/ajman-bank.png": {
+   "bytes": 18803,
+   "sha256": "abdb8b5638e57b31bbeb22484f5df2c1a887bacfb84a3902dc2fbffde8c2b960"
+  },
+  "static/partner-logos/al-tayer-group.png": {
+   "bytes": 6782,
+   "sha256": "09c9f28d5d3218831b4a8b6d63a2f31bf7831a13d827bb8d2c9b0b7624aa33e7"
+  },
+  "static/partner-logos/amazon.png": {
+   "bytes": 15184,
+   "sha256": "04690f1dce275c5013e150ec0e7ea25a78e093ef68a014075320949081ddc42a"
+  },
+  "static/partner-logos/baker-hughes.png": {
+   "bytes": 12717,
+   "sha256": "61a1b45917ea51fa86eb556a89520834c57c2abe9c5b864649ddd98e207d8df8"
+  },
+  "static/partner-logos/civil-defence.png": {
+   "bytes": 115757,
+   "sha256": "dcc4efa87f02f6d8b48110e609f0079f732fa152a523eb8dd7eb2bc95f31a6ce"
+  },
+  "static/partner-logos/damac.png": {
+   "bytes": 61488,
+   "sha256": "ce9fa6eb413d6a537c00c5abf8e180d2b92eae09e9d51d72c0cd1a9e1bd9d78a"
+  },
+  "static/partner-logos/du.png": {
+   "bytes": 28680,
+   "sha256": "7cb0eac1067a49345d82ed9b6222c204976672bbfd0601c28ab9e040796392e2"
+  },
+  "static/partner-logos/e-and.png": {
+   "bytes": 13514,
+   "sha256": "e7314737acc67a903f7d1bf9d81e4f0cb66d3e5de25b5694155fd2afdd83518f"
+  },
+  "static/partner-logos/emirates-national-schools.png": {
+   "bytes": 210000,
+   "sha256": "25be63da5fbbd5b886562c2e6f772eab8bba3aafeab5146b25fcbb559ec84454"
+  },
+  "static/partner-logos/emirates-nbd.png": {
+   "bytes": 64839,
+   "sha256": "16596c7da2d08684fc8ceab00cdb131ddff9d845f8da2f9b80286db6413a6439"
+  },
+  "static/partner-logos/etihad-rail.png": {
+   "bytes": 23431,
+   "sha256": "207fdb79e3c7a4877d68d589606170347879b3c8172a711224f36bf4d3b15f82"
+  },
+  "static/partner-logos/halliburton.png": {
+   "bytes": 60487,
+   "sha256": "44ee8a3a3ef7c925e5160b6fc8f4b745fd6d06f44c295e6d4abedfc38093727c"
+  },
+  "static/partner-logos/hct.png": {
+   "bytes": 22748,
+   "sha256": "b6991994a6033134c1d342a5798ffddc508cd9fdc883ec0b126c393c968abcdd"
+  },
+  "static/partner-logos/hsbc.png": {
+   "bytes": 18517,
+   "sha256": "bfe1cdd07d15075857261ae821752b9123022a9450c120acc1afe48cdd17cbea"
+  },
+  "static/partner-logos/ibm.png": {
+   "bytes": 15424,
+   "sha256": "463129b6a4e12981ab74014545cea39b6a5e116ce3be8a09d993f24f1a6b35ef"
+  },
+  "static/partner-logos/julphar.png": {
+   "bytes": 5597,
+   "sha256": "6afdfc19af9ba1f0de69c45b2ef57da48d5327d59f98a08829e7dae4bcc7fa4b"
+  },
+  "static/partner-logos/mashreq.png": {
+   "bytes": 123594,
+   "sha256": "8876b6ba089540f4d8be5041c7b960a4d5f872ce1aeb7222066536bfe94655c9"
+  },
+  "static/partner-logos/ministry-of-education.png": {
+   "bytes": 27428,
+   "sha256": "1b3fc42580b51f22e4423c0615ee16810963d062a13e8dc3cd48e340c09f1c62"
+  },
+  "static/partner-logos/parsons.png": {
+   "bytes": 11016,
+   "sha256": "d9cec6fca859dacc6956dc70406fe2f106d8a6ecfe48f46e4d57c4d16315daba"
+  },
+  "static/partner-logos/radisson.png": {
+   "bytes": 30981,
+   "sha256": "2597e857460a03ca3fcac1a28bb563bd66596729e76332a444e83586b62e4f97"
+  },
+  "static/partner-logos/rak-airport.png": {
+   "bytes": 81578,
+   "sha256": "6e7595fdbf43e10edc1284d0f108b7e3ebf875ac08b53bfb9065c3a7970482c9"
+  },
+  "static/partner-logos/rak-municipality.png": {
+   "bytes": 34290,
+   "sha256": "cc1baaf5b65e16eb01f490004a745c515fbab98cd4ca76da42b683be816df4ad"
+  },
+  "static/partner-logos/rak-police.png": {
+   "bytes": 73990,
+   "sha256": "ec6e0911b0abae268b9984f99afeeb07ac38b559abeaad89d3dc4b798d56009d"
+  },
+  "static/partner-logos/rakbank.png": {
+   "bytes": 35941,
+   "sha256": "45eced6e5b61a727f4ff54fe97dc324910c19db884e4a58ac87f248f41dab454"
+  },
+  "static/partner-logos/rakez.png": {
+   "bytes": 109176,
+   "sha256": "3fbfb6e9c571e43e71aa4abc95698275cb908179d0a93c0c1e2ef0ce59942d60"
+  },
+  "static/partner-logos/tdra.png": {
+   "bytes": 359163,
+   "sha256": "841e83760d8c890fedc08e9dea77b0a2371cb2981ee21d85eac8f001a215f34a"
+  },
+  "static/partner-logos/wynn-al-marjan.png": {
+   "bytes": 48047,
+   "sha256": "6a38e6d01bf152f6fb4b5bce8f717981eab5130d181c021778e108cdf2027813"
+  },
+  "static/phases.js": {
+   "bytes": 23396,
+   "sha256": "cd00cd122cd7bc043cc49fa24266da74778a21ce4eb792ba87d1a11312f92d0e"
+  },
+  "static/portal-embedded.js": {
+   "bytes": 914,
+   "sha256": "1b54a797a457f4fc5fb12ac1beef2402132d7e3b5f0356c45779df9631221c89"
+  },
+  "static/portal.css": {
+   "bytes": 24778,
+   "sha256": "f7d616d8fd827909ee1285c28389d502393d5c38d3af90ef0f3259fe322b5f6e"
+  },
+  "static/portal.js": {
+   "bytes": 16171,
+   "sha256": "3052d67a89b2726d447d0728a27ef129bba30eff7b81fecd630caefe41abfac7"
+  },
+  "static/preparation.js": {
+   "bytes": 5700,
+   "sha256": "4bac9a3953d71add02602df9636337d68e0b327cc78e8be0788dff7ba988d401"
+  },
+  "static/president.jpg": {
+   "bytes": 86833,
+   "sha256": "2eaa356572e672e0afed9152fc77d1e2adf2db7d3eb94ad70f0881c80ac730b7"
+  },
+  "static/readiness.js": {
+   "bytes": 3783,
+   "sha256": "ee22e5515d5297ceec7e9e4de3001ec1fb768fe446c4a13bee09bdbcf9633ca4"
+  },
+  "static/record.js": {
+   "bytes": 22094,
+   "sha256": "7d9cac26f705eab69d1b6f2791bdc4226383d77feb90ca3c935d968a722de245"
+  },
+  "static/review-banner.js": {
+   "bytes": 633,
+   "sha256": "f0ffa35e15ac431953ea54f9e66680d26026c7003ec6ddc744869368c5dbeb7a"
+  },
+  "static/setup.js": {
+   "bytes": 20994,
+   "sha256": "9fb0aac95d92c5da8caf4d79cb61a29a7f260a6cb56ba8949fe516b7f5b549a6"
+  },
+  "static/stages.js": {
+   "bytes": 8444,
+   "sha256": "f99b70c6b02d06929234cc0bbf4fb011edee4ff92b1268f15ed51f40b272624c"
+  },
+  "static/student-v13.css": {
+   "bytes": 13843,
+   "sha256": "52645c22b2225644c352e998cc1cb78405da5e1f9052ac329f74468e61bd22e6"
+  },
+  "static/theme-executive.css": {
+   "bytes": 40693,
+   "sha256": "ca8be94a1e6cccda2e144226b7f80d5b1fbe575af3524f65bf42e0266e1ae123"
+  },
+  "static/tokens.css": {
+   "bytes": 2188,
+   "sha256": "f0dec43fbad7adac33091db1dd6b665e43aff8da6fbcb2f4b94044320e5e296e"
+  },
+  "static/ui.js": {
+   "bytes": 5859,
+   "sha256": "43806fd48348b2ff60deef2dfefc50e766a35255b327de7c4644c45b292cb7d3"
+  },
+  "static/validation.js": {
+   "bytes": 7669,
+   "sha256": "705bfda781cda7fc8a3ba07d5bcb98ac96a80b286aa44462004e17fb336925a6"
+  },
+  "static/views-acsd.js": {
+   "bytes": 19849,
+   "sha256": "20c80152a5ed450ca6f00c3b638db73f929f865d32b68f0b8271cc63ad6ea1a5"
+  },
+  "static/views-misc.js": {
+   "bytes": 6128,
+   "sha256": "26a620ec185eed49b58d7bf47d5d2fd27798d3e5a1fd292d5e865d952b8a7219"
+  },
+  "static/views-student.js": {
+   "bytes": 37998,
+   "sha256": "ce97b38308f8931014ac881f85b3264563b4db95774cc0bd1b496d2500707b29"
+  },
+  "test_campus.py": {
+   "bytes": 5512,
+   "sha256": "7af553eaba5a09090f687db809123e7b6f686ab444fbb03410096e9444f95179"
+  },
+  "test_explorer.py": {
+   "bytes": 2632,
+   "sha256": "c3a3ebaa05f620251fdfe3302ae5d3e23e007ea99b822954a834630ba30a5425"
+  },
+  "test_forms.py": {
+   "bytes": 6294,
+   "sha256": "06ac7339a8845d0d533530020d8df93b6704b9a3f169106a8f55a39c2610dd1d"
+  },
+  "test_hub.py": {
+   "bytes": 13033,
+   "sha256": "595d493a7ae7faec65bf0f7092673a0cd22e6a3b5a6aead6cc03f710e0a7e3d2"
+  },
+  "test_insights.py": {
+   "bytes": 5238,
+   "sha256": "024b105625a8e5b0c15beb1c2a4673fde70cd5b289afff24fad0957b35263512"
+  },
+  "test_journeys.py": {
+   "bytes": 6108,
+   "sha256": "aa58bc580a92a2dd27c33be36e740904275d702a4b74c430556079e09139d257"
+  },
+  "test_phases.py": {
+   "bytes": 6301,
+   "sha256": "34ec90207e7d2fc47b1eb723c9da7e3994d4bcd1ed0f664da886b7d3a814dfcf"
+  },
+  "test_redesign.cjs": {
+   "bytes": 2357,
+   "sha256": "831a76149286c628459f435e0e094cc095ede3a5a3feb79f12709740a3513a19"
+  },
+  "test_setup.py": {
+   "bytes": 5256,
+   "sha256": "d5c11c85f7369588f9e2d7b8a1ac297a42d8a809d95fc699fcf0efc89b8459a8"
+  },
+  "test_student_names.py": {
+   "bytes": 8770,
+   "sha256": "eba138580213cee419ef37748bbaa8bd7641787f83f6b9b4141363187858d92f"
+  },
+  "test_ui.cjs": {
+   "bytes": 7073,
+   "sha256": "972c21f04727a983b65ac64318db19ae9e4948de22fbcf936501f2fee6484cb6"
+  },
+  "test_workflow.py": {
+   "bytes": 10659,
+   "sha256": "8ebb5d06cfb09dfd600fff7827955a9b48dcc0364006e5894aa48fd2dc9985a1"
+  },
+  "workflows.py": {
+   "bytes": 46210,
+   "sha256": "01c3ac8ff9d0eb46742337a9c6e76ffeb6d91a83cec0cefdf6ea83546d337c58"
+  }
+ }
+}

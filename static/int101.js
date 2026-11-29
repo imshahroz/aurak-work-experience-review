@@ -1,0 +1,76 @@
+'use strict';
+/* INT 101 Pre-Internship: content taken from the course syllabus (Course Outline, Assessment Plan, Grading Scale and policies).
+   Nothing here is a grade, a result or an eligibility rule. Links point to existing portal features that are related in topic only. */
+const INT101={
+ code:'INT 101',name:'Pre-Internship',
+ summary:'INT 101 is a zero-credit, 14-week course that prepares students who are seeking an internship. You research opportunities, build a resume and letter of introduction, practise interviewing and networking, and put together a portfolio.',
+ outcomes:[
+  'Identify and communicate effectively with potential internship sites and professional peers',
+  'Demonstrate job-seeking skills such as resume writing, letter writing, interviewing and interview follow-up',
+  'Apply skills to actual on-the-job experiences to achieve successful outcomes',
+  'Create a portfolio to an industry standard and enhance employability'
+ ],
+ assessment:[
+  ['In-class activities','Finding an internship site: researching the industry and employers, identifying your network, finding the right contact',15],
+  ['Midterm assignment','Self-presentation in writing (resume and cover letter) and presenting yourself online',20],
+  ['Case studies and role plays','Involvement and contribution to class activities, discussions and critiques',15],
+  ['Final interview presentation','A full job-interview environment that covers all the learning outcomes of the course',50]
+ ],
+ passMark:60,
+ rules:[
+  ['Attendance','You sign an attendance sheet at the start of the course and are expected to attend all scheduled classes, including make-up classes. After an absence it is your responsibility to catch up on work and handouts.'],
+  ['Announcements','Changes to dates and times are announced in class and/or posted on Academia.'],
+  ['Missing a graded activity','If you have a legitimate excuse, tell the instructor and/or program director in advance. Missing a graded activity without a valid excuse results in a fail mark for it.'],
+  ['Academic integrity','The syllabus says coursework is submitted through the dedicated Student Portal and checked for similarity with Turnitin. Plagiarism cases are decided by the instructor and program director, with escalation to the Dean or Associate Dean.']
+ ],
+ blocks:[
+  {id:'w1',weeks:'Week 1',title:'Introduction and internship goals',
+   topic:'Introduction to the course syllabus; determining internship goals; career assessment',
+   about:'You get to know the course and decide what you want from an internship. A career assessment helps you see which fields and roles suit you.',
+   todo:['Read the course syllabus and learning outcomes.','Write down your internship goals.','Take part in the career assessment in class.'],
+   methods:'Lecture and discussion, visual examples',clo:[1],assessed:'No assessment is listed for this week in the syllabus.',
+   links:[{kind:'module',n:1,label:'Career Exploration & Goal Setting module'}]},
+  {id:'w2',weeks:'Week 2',title:'Resume and letter of interest',
+   topic:'Building a resume; letter of interest',
+   about:'You look at the different types of resumes and letters of interest and begin writing your own.',
+   todo:['Look at the different types of resumes and letters of interest.','Start drafting your resume and letter of interest.'],
+   methods:'Guest speaker; examples of different types of resumes and letters of interest',clo:[2],assessed:'Research and assignment work.',
+   links:[{kind:'task',code:'CV',label:'CV / portfolio record'}]},
+  {id:'w3',weeks:'Week 3',title:'Finding an internship site',
+   topic:'Research the industry; research possible employers; identify your network; find the right contact',
+   about:'You learn how to research an industry and its employers, work out who is in your network, and find the right person to contact. A LinkedIn search is part of this.',
+   todo:['Research the industry you are interested in.','Research possible employers.','Identify your network and the right contact at each employer.'],
+   methods:'Demonstration and discussion; LinkedIn search',clo:[1,2],assessed:'In-class activity and spot test handouts. In-class activities are 15% of the course score.',
+   links:[{kind:'opps',label:'Approved internship opportunities'}]},
+  {id:'w45',weeks:'Weeks 4–5',title:'Presenting yourself in writing and online',
+   topic:'Getting the internship: create a resume and cover letter; your online image, portfolios, online applications and resumes',
+   about:'You turn your drafts into a polished resume and cover letter, then look at how you appear online: your profile, your portfolio and online applications.',
+   todo:['Create your resume and cover letter.','Review your online image and your LinkedIn profile.','Plan your portfolio and practise online applications.'],
+   methods:'Exercise and discussion; guest speaker from LinkedIn',clo:[1,2,3],assessed:'Research, analysis and critique, and an in-class activity.',
+   links:[{kind:'task',code:'CV',label:'CV / portfolio record'},{kind:'module',n:5,label:'Job Search, Communication & Personal Branding module'}]},
+  {id:'w6',weeks:'Week 6',title:'Midterm assignment',
+   topic:'Provide a resume, a letter of interest and a PDF of your LinkedIn profile for examination',
+   about:'You hand in your resume, your letter of interest and a PDF of your LinkedIn profile so they can be examined.',
+   todo:['Prepare your resume, your letter of interest and a PDF of your LinkedIn profile.','Submit them as your instructor directs. The syllabus says coursework goes through the dedicated Student Portal.'],
+   methods:'In-class activity; group activity',clo:[2],assessed:'Midterm assignment, 20% of the course score.',
+   links:[{kind:'task',code:'CV',label:'CV / portfolio record (for your own preparation)'}]},
+  {id:'w710',weeks:'Weeks 7–10',title:'Career preparedness',
+   topic:'Critical thinking, leadership, communication, professionalism, teamwork, career management, technology and global fluency; negotiating with your supervisor for appropriate opportunities; workplace conflict resolution',
+   about:'You build the workplace skills employers look for, practise negotiating with a supervisor for suitable opportunities, and learn how to handle conflict at work.',
+   todo:['Take part in exercises, group activities and guest-speaker sessions.','Prepare for case studies and role plays.','Practise negotiating with a supervisor and resolving workplace conflict.'],
+   methods:'Exercise and discussion; group activity; guest speaker',clo:[1,2,3,4],assessed:'Case studies and role plays, 15% of the course score.',
+   links:[{kind:'module',n:2,label:'Professional Mindset, Adaptability & Workplace Skills module'},{kind:'module',n:3,label:'AI, Data & Digital Responsibility module'}]},
+  {id:'w1112',weeks:'Weeks 11–12',title:'Business etiquette, ethics and mock interview',
+   topic:'Business etiquette and ethics; mock interview',
+   about:'You learn professional etiquette and ethics at work, then practise in a mock interview.',
+   todo:['Learn business etiquette and ethics in the lecture and discussion.','Take part in a mock interview.'],
+   methods:'Lecture and discussion',clo:[1,2,3,4],assessed:'Class discussion. The role-play rubric also refers to mock interviews.',
+   links:[{kind:'module',n:5,label:'Job Search, Communication & Personal Branding module'}]},
+  {id:'w1314',weeks:'Weeks 13–14',title:'Final job application and interview',
+   topic:'Final complete job application and interview',
+   about:'You bring everything together: a complete job application and an interview, presented orally to a jury.',
+   todo:['Prepare a complete job application: resume, cover letter and interview.','Give your final interview presentation to the jury.'],
+   methods:'Oral presentations',clo:[1,2,3,4],assessed:'Final interview presentation (jury), 50% of the course score.',
+   links:[{kind:'opps',label:'Approved internship opportunities'}]}
+ ]
+};

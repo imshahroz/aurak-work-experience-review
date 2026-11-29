@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: aurak-work-experience-review
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      # Open review: anyone with the link can read it. The data is invented and every page
+      # carries the prototype banner. Set REVIEW_OPEN to no and add REVIEW_PASSWORD to close it.
+      - key: REVIEW_OPEN
+        value: "yes"
+      - key: REVIEW_PASSWORD
+        sync: false   # unused while REVIEW_OPEN is yes; set it in the dashboard to close the site

@@ -1,0 +1,372 @@
+[
+  {
+    "title": "Career Exploration & Goal Setting",
+    "outcome": "Students identify strengths and interests, compare career options and write one actionable career goal.",
+    "lesson": [
+      "1. Career direction starts with self-awareness",
+      "Your internship is more than a requirement. It is a chance to test what type of work suits you. Start with three questions: What am I good at? What activities give me energy? And what matters to me in a workplace? Your answers will help you explore options rather than choose a career blindly.",
+      "2. Find patterns in your strengths",
+      "Think about class projects, volunteering and part-time work. Are you someone who likes analyzing data, designing solutions, organizing teams or communicating ideas? Ask a classmate or supervisor for feedback. A strength is more convincing when you can describe an example of using it. Also note skills you want to develop during your placement.",
+      "3. Explore roles, not just job titles",
+      "Select two or three roles related to your interests. For each, research daily tasks, essential skills, working conditions and possible entry routes. For example, an interest in smart cities can lead to data analysis, engineering operations, cybersecurity or sustainability. Use employer websites, credible career resources and conversations with professionals. An internship helps you validate assumptions about a job.",
+      "4. Set a SMART goal",
+      "Now turn exploration into a goal. A useful goal is specific, measurable, achievable, relevant and time-bound. Instead of saying “I want to improve communication,” say: “During my eight-week internship, I will deliver two project updates and ask my supervisor for feedback on both.” Set a short-term goal for your placement and a longer-term goal for your first year after graduation.",
+      "5. Your internship action plan",
+      "Before you begin, write down one target career area, one skill to practice and the evidence that will show progress, such as a completed task, portfolio sample or supervisor feedback. Review your plan halfway through your internship. Your first goal does not need to be perfect; it should be clear enough to guide your next action."
+    ],
+    "reflection": "Write one target role, one strength with evidence, and one SMART goal for the internship.",
+    "questions": [
+      {
+        "prompt": "Which question best helps identify a personal strength?",
+        "options": [
+          "What is the highest-paying job?",
+          "Which skill have I demonstrated successfully in a real task?",
+          "Which job title sounds impressive?",
+          "What do my friends prefer?"
+        ],
+        "correct": 1,
+        "explanation": "A demonstrated example is stronger evidence of a skill than a preference or title."
+      },
+      {
+        "prompt": "What should a student investigate when comparing career paths?",
+        "options": [
+          "Only the salary",
+          "Only the job title",
+          "Typical tasks, skills and work environment",
+          "Only the company logo"
+        ],
+        "correct": 2,
+        "explanation": "Day-to-day responsibilities and requirements help assess fit."
+      },
+      {
+        "prompt": "Which is a SMART internship goal?",
+        "options": [
+          "Become successful someday",
+          "Improve everything",
+          "Give two project updates during my eight-week placement and request feedback",
+          "Be more confident"
+        ],
+        "correct": 2,
+        "explanation": "It specifies the outcome, count and time period."
+      },
+      {
+        "prompt": "Why is supervisor feedback useful?",
+        "options": [
+          "It replaces self-reflection",
+          "It gives evidence of strengths and areas for improvement",
+          "It guarantees employment",
+          "It eliminates the need to practice"
+        ],
+        "correct": 1,
+        "explanation": "Feedback supports realistic development planning."
+      },
+      {
+        "prompt": "When should you review your career goal?",
+        "options": [
+          "Never",
+          "Only after graduation",
+          "During the internship as you learn more",
+          "Only if your supervisor asks"
+        ],
+        "correct": 2,
+        "explanation": "Goals should be reviewed as new evidence becomes available."
+      }
+    ]
+  },
+  {
+    "title": "Professional Mindset, Adaptability & Workplace Skills",
+    "outcome": "Students respond to feedback, manage workload, analyze a problem and practice responsible workplace behavior.",
+    "lesson": [
+      "1. Professionalism in practice",
+      "Employers value not only technical knowledge but also reliability, curiosity and respect. Professional behavior means arriving prepared, meeting agreed deadlines, following workplace policies, protecting confidential information and communicating early when something may go wrong. If you are uncertain about an instruction, ask for clarification rather than guessing.",
+      "2. Adopt a learning mindset",
+      "You will encounter unfamiliar tasks. Treat feedback as information you can use to improve, not as a personal judgment. Listen carefully, summarize what you understood and agree on the next action. If you make a mistake, disclose it promptly, correct it where possible and record what you learned. Openness to learning builds trust.",
+      "3. Solve the right problem",
+      "Critical thinking starts with defining the problem. Before proposing a solution, ask: What is happening? What evidence do we have? Who is affected? What assumptions are we making? For example, when a report is late, the real issue might be unclear ownership rather than lack of effort. Consider more than one option and check your solution with the supervisor before changing a process.",
+      "4. Manage time and energy",
+      "At the start of each day, identify your top two or three priorities and confirm deadlines. Break large assignments into smaller tasks, reserve focused work time and update the team if priorities conflict. Managing energy matters too: take appropriate breaks and maintain healthy work boundaries. Short pauses and mindful attention can help you return to a task with greater focus; they do not replace asking for support when workload is unsafe or unreasonable.",
+      "5. Adapt and communicate",
+      "Work plans change. When a request changes, clarify the new outcome, priority, resources and deadline. Explain the impact on existing assignments and agree on the next step. A professional intern does not need all the answers; they need a reliable process for learning, asking questions and acting responsibly. Practice this in your first week by confirming expectations with your supervisor."
+    ],
+    "reflection": "Plan tomorrow’s top three priorities and draft one respectful clarification question for a supervisor.",
+    "questions": [
+      {
+        "prompt": "What is the best first response to unclear instructions?",
+        "options": [
+          "Guess and proceed",
+          "Ask clarifying questions",
+          "Ignore the assignment",
+          "Ask a friend outside the company for confidential details"
+        ],
+        "correct": 1,
+        "explanation": "Clarification reduces errors and prevents unnecessary rework."
+      },
+      {
+        "prompt": "What does a learning mindset encourage?",
+        "options": [
+          "Hiding errors",
+          "Rejecting feedback",
+          "Using feedback to improve performance",
+          "Avoiding unfamiliar tasks"
+        ],
+        "correct": 2,
+        "explanation": "Learning involves reflecting and adjusting behavior."
+      },
+      {
+        "prompt": "Before proposing a solution, what should you do?",
+        "options": [
+          "Define the problem and gather evidence",
+          "Choose the fastest solution immediately",
+          "Assign blame",
+          "Change the procedure without approval"
+        ],
+        "correct": 0,
+        "explanation": "Problem definition and evidence come before solutions."
+      },
+      {
+        "prompt": "If two urgent tasks have conflicting deadlines, you should:",
+        "options": [
+          "Remain silent",
+          "Confirm priorities with your supervisor",
+          "Work on neither",
+          "Share sensitive data to save time"
+        ],
+        "correct": 1,
+        "explanation": "A supervisor can clarify relative priority and deadlines."
+      },
+      {
+        "prompt": "Which action shows adaptability?",
+        "options": [
+          "Refusing any change",
+          "Agreeing without understanding",
+          "Clarifying revised expectations and adjusting the plan",
+          "Skipping existing commitments without informing anyone"
+        ],
+        "correct": 2,
+        "explanation": "Effective adaptation includes communication about impacts."
+      }
+    ]
+  },
+  {
+    "title": "AI, Data & Digital Responsibility",
+    "outcome": "Students distinguish common digital tools, use AI critically, and safeguard data in the workplace.",
+    "lesson": [
+      "1. Digital skills across industries",
+      "Digital skills are relevant in almost every sector. Cloud systems make approved tools and information accessible to teams. Data analytics helps organizations identify patterns. Artificial intelligence supports tasks such as summarizing or drafting. Cybersecurity helps protect systems and information. You do not need to master all four to begin; you do need to understand what each tool can and cannot do.",
+      "2. Ask the right question of data",
+      "A chart is useful only when you know what is being measured. Ask where the data came from, whether it is current, and whether it is complete. A rise in customer inquiries, for example, may indicate greater interest or an unresolved problem. Do not assume one chart explains the reason. Check context before drawing conclusions and make sure your use of data is authorized.",
+      "3. Use AI as an assistant, not an authority",
+      "AI tools can help structure ideas and speed up routine drafting, but they can produce inaccurate facts, biased outputs or invented references. Verify important claims against reliable sources and follow your host company’s policies. Never enter confidential company information, personal data or unpublished documents into an unapproved AI service. Be transparent when AI assistance must be disclosed and retain responsibility for the final work.",
+      "4. Core cyber hygiene",
+      "Protect your account with unique strong passwords and multi-factor authentication where provided. Check unexpected links, attachments and sender details before responding. Lock devices when unattended and access only the systems you are authorized to use. If you suspect phishing, a lost device or an accidental data disclosure, report it promptly through the company’s designated channel.",
+      "5. Pick a digital development pathway",
+      "Choose one skill area to explore during your internship. If your role involves reports, try learning basic data visualization. If it involves operations, learn how approved digital workflows support teams. Use employer-approved tools and reputable learning resources. External course certificates, where offered, are separate from this internship-readiness certificate and depend on the provider’s enrollment and assessment requirements."
+    ],
+    "reflection": "Identify one approved digital tool used in your workplace, its purpose, and one data-security precaution.",
+    "questions": [
+      {
+        "prompt": "What is an appropriate use of AI during an internship?",
+        "options": [
+          "Treat every output as fact",
+          "Use an approved tool and verify its output",
+          "Upload confidential files to any public chatbot",
+          "Ignore company policy"
+        ],
+        "correct": 1,
+        "explanation": "AI-assisted work requires approval and verification."
+      },
+      {
+        "prompt": "Before drawing conclusions from a chart, check:",
+        "options": [
+          "Only its colors",
+          "Its source, definition and context",
+          "The font size",
+          "Whether it looks attractive"
+        ],
+        "correct": 1,
+        "explanation": "Data quality and context determine what a chart supports."
+      },
+      {
+        "prompt": "Which action best protects an account?",
+        "options": [
+          "Sharing passwords with teammates",
+          "Reusing one password everywhere",
+          "Using strong unique passwords and MFA where available",
+          "Leaving your laptop unlocked"
+        ],
+        "correct": 2,
+        "explanation": "Strong authentication reduces unauthorized access."
+      },
+      {
+        "prompt": "What should you do if you suspect a phishing email?",
+        "options": [
+          "Click the link to check",
+          "Forward it to everyone",
+          "Report it through the approved company channel",
+          "Reply with your password"
+        ],
+        "correct": 2,
+        "explanation": "Prompt reporting supports incident handling."
+      },
+      {
+        "prompt": "Which statement about external course certificates is correct?",
+        "options": [
+          "They are automatically included",
+          "They depend on the external provider’s requirements",
+          "Watching this video awards them",
+          "They replace workplace supervision"
+        ],
+        "correct": 1,
+        "explanation": "External qualifications need separate evidence and provider assessment."
+      }
+    ]
+  },
+  {
+    "title": "Sustainability & Green Skills at Work",
+    "outcome": "Students identify practical environmental impacts, understand ESG basics and propose a measurable workplace improvement.",
+    "lesson": [
+      "1. Sustainability is part of everyday work",
+      "Sustainability means considering environmental and social effects alongside the long-term performance of an organization. Every department uses resources, whether electricity in a building, water in a facility, packaging in a warehouse or transport between sites. During an internship, you can observe how these choices affect costs, efficiency and the environment.",
+      "2. Understand ESG",
+      "ESG stands for environmental, social and governance factors. Environmental examples include energy use, emissions and waste. Social factors include worker health, safety and fair treatment. Governance covers accountability, ethics and responsible decision-making. These factors help organizations discuss risks and improvements, but specific reporting obligations vary by sector and location.",
+      "3. Measure before you recommend",
+      "A good sustainability idea begins with evidence. First, choose a problem you can observe: unnecessary printing, lights left on in empty rooms or avoidable disposable items. Next, select a simple measure, such as sheets used per week or the percentage of meeting rooms with lights turned off after use. Then propose an improvement and ask for approval before making changes. Compare the result with your starting point.",
+      "4. Green careers are broader than you think",
+      "Green skills matter in engineering, construction, finance, procurement, logistics, IT and communications. A facilities specialist may monitor energy performance, while a data analyst tracks resource use and a procurement officer evaluates supplier information. You can contribute from many disciplines by asking informed questions and considering environmental impact in everyday decisions.",
+      "5. Practice safe and practical improvement",
+      "Choose one small improvement relevant to your host organization. Estimate how you will measure success, identify who must approve it and consider any safety or operational risks. Never modify electrical, mechanical or safety equipment without authorization. Even when your proposal is not implemented, communicating a sensible, evidence-based idea demonstrates initiative and professional judgment."
+    ],
+    "reflection": "Draft a one-sentence sustainability proposal with a baseline measure and the required approval owner.",
+    "questions": [
+      {
+        "prompt": "Which item is an environmental factor?",
+        "options": [
+          "Electricity consumption",
+          "Interview etiquette",
+          "Password selection",
+          "Meeting attendance"
+        ],
+        "correct": 0,
+        "explanation": "Energy use is part of environmental performance."
+      },
+      {
+        "prompt": "In ESG, the “S” refers to:",
+        "options": [
+          "Sales",
+          "Security only",
+          "Social factors",
+          "Software"
+        ],
+        "correct": 2,
+        "explanation": "Social issues include worker health, safety and fair treatment."
+      },
+      {
+        "prompt": "What is the first step in proposing a measurable improvement?",
+        "options": [
+          "Purchase new equipment",
+          "Identify the issue and collect a baseline",
+          "Announce success",
+          "Change policy without permission"
+        ],
+        "correct": 1,
+        "explanation": "A baseline enables meaningful comparison."
+      },
+      {
+        "prompt": "Which role can contribute to sustainability?",
+        "options": [
+          "Only environmental scientists",
+          "Only engineers",
+          "People across many functions",
+          "Only senior management"
+        ],
+        "correct": 2,
+        "explanation": "Sustainable work involves multiple disciplines."
+      },
+      {
+        "prompt": "What should an intern do before changing equipment or procedures?",
+        "options": [
+          "Act immediately",
+          "Get relevant approval and consider safety",
+          "Ask only other students",
+          "Ignore potential operational impacts"
+        ],
+        "correct": 1,
+        "explanation": "Authorization and safety come before implementation."
+      }
+    ]
+  },
+  {
+    "title": "Job Search, Communication & Personal Branding",
+    "outcome": "Students craft evidence-based CV messages, communicate professionally and prepare a structured interview response.",
+    "lesson": [
+      "1. Searching for work is a process",
+      "A successful job search is not simply sending the same CV to many employers. Begin by identifying suitable roles, understanding their requirements and keeping track of your applications. Tailor the evidence you present to the role. Treat the search as a structured project that you review and improve each week.",
+      "2. Build a results-focused CV",
+      "Your CV should explain what you did and what changed because of your work. Use clear action verbs, relevant tools and accurate outcomes. For example: “Prepared weekly inventory summaries in Excel to support stock review.” Add metrics only when you can verify them. Internship tasks, university projects and volunteering can demonstrate transferable skills even if you have limited paid employment experience.",
+      "3. Professional email and online presence",
+      "Professional communication is concise, respectful and specific. Use a meaningful email subject, explain your request and check spelling and attachments before sending. In online profiles, use a clear headline, consistent employment dates and examples of work you have permission to share. Do not publish confidential internship materials or employer information without authorization.",
+      "4. Interview with STAR",
+      "Prepare for behavioral interview questions using STAR: Situation, Task, Action and Result. For example, describe a university project with a tight deadline, your responsibility, the steps you took and the outcome. Explain your personal contribution rather than claiming the whole team’s work. Practice a response aloud and keep it focused on the skills required by the role.",
+      "5. Present and follow up professionally",
+      "For short presentations, lead with the main message, use two or three supporting points and end with a clear conclusion. Speak at a measured pace and be ready for questions. After an interview or networking meeting, send a brief professional thank-you where appropriate. Keep an application tracker and reflect on what improves your results. Your internship offers real examples for your CV and interview stories, so document your achievements responsibly."
+    ],
+    "reflection": "Draft one accurate CV bullet from your internship work and outline one STAR example.",
+    "questions": [
+      {
+        "prompt": "What is a strong job-search strategy?",
+        "options": [
+          "Send one generic CV everywhere",
+          "Target roles, tailor applications and track progress",
+          "Apply only when contacted",
+          "Avoid reviewing results"
+        ],
+        "correct": 1,
+        "explanation": "Structured targeting and iteration make applications more relevant."
+      },
+      {
+        "prompt": "Which CV statement is strongest?",
+        "options": [
+          "Worked on some things",
+          "Helped a lot",
+          "Prepared weekly Excel summaries for inventory review",
+          "I am the best person"
+        ],
+        "correct": 2,
+        "explanation": "It describes an observable contribution without unsupported claims."
+      },
+      {
+        "prompt": "What does STAR stand for?",
+        "options": [
+          "Skills, Training, Ability, Results",
+          "Situation, Task, Action, Result",
+          "Search, Track, Apply, Reply",
+          "Speak, Tell, Ask, Repeat"
+        ],
+        "correct": 1,
+        "explanation": "STAR provides a structured example of behavior and outcome."
+      },
+      {
+        "prompt": "Before sharing internship work online, you should:",
+        "options": [
+          "Post all files",
+          "Get permission and protect confidential information",
+          "Remove your employer name only",
+          "Assume every project is public"
+        ],
+        "correct": 1,
+        "explanation": "Employer authorization and confidentiality requirements still apply."
+      },
+      {
+        "prompt": "A professional email should normally include:",
+        "options": [
+          "An unclear subject and no request",
+          "A clear subject, purpose and appropriate closing",
+          "Only emojis",
+          "No proofreading"
+        ],
+        "correct": 1,
+        "explanation": "Clarity and accuracy support effective communication."
+      }
+    ]
+  }
+]

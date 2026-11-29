@@ -1,0 +1,31 @@
+/* Re-skins the existing admin tools to the portal design system and hides their old chrome. */
+body.embed{font:14.5px/1.5 var(--font)!important;background:#fff!important;color:var(--ink)}
+body.embed .sidebar,body.embed .top,body.embed .demo-crumb,body.embed .rolebar{display:none!important}
+body.embed .shell{display:block}
+body.embed .main{padding:0 2px 24px;max-width:none}
+body.embed .content{padding-top:8px}
+body.embed .eyebrow,body.embed .hero-eyebrow{color:var(--maroon)}
+body.embed h1{font-size:1.35rem;letter-spacing:0}
+body.embed .btn{background:var(--maroon);border-radius:8px;min-height:36px}
+body.embed .btn.secondary{background:#fff;color:var(--blue-dark);border:1px solid var(--line-strong)}
+body.embed .btn.navy{background:var(--blue)}
+body.embed .card{border-radius:8px;box-shadow:none;border-color:var(--line)}
+body.embed .kpi:before{background:var(--maroon)}
+body.embed .tag{background:var(--ok-tint);color:var(--ok)}
+body.embed .tag.pending{background:var(--blue-tint);color:var(--blue-dark)}
+body.embed .tag.bad{background:var(--maroon-tint);color:var(--maroon-dark)}
+body.embed .workspace-tabs{display:none}
+body.embed input,body.embed select,body.embed textarea{border-color:var(--line-strong);border-radius:8px}
+body.embed :focus-visible{outline:none;box-shadow:var(--focus)}
+body.embed .validation-hero{border-radius:8px}
+body.embed dialog{max-height:88vh;overflow:auto}
+
+/* Executive refinement for the embedded Program Configuration tools */
+body.embed{font-family:var(--font)!important;font-variant-numeric:tabular-nums}
+body.embed h1,body.embed h2{font-family:var(--display);font-weight:500;letter-spacing:-.02em}
+body.embed .btn{border-radius:6px;transition:background 180ms var(--ease),border-color 180ms var(--ease);box-shadow:none}
+body.embed .btn:hover{background:var(--maroon-dark)}
+body.embed .btn.secondary:hover{background:#fff;border-color:var(--ink)}
+body.embed .card{border-radius:10px;box-shadow:var(--shadow-1)}
+body.embed th{text-transform:none;letter-spacing:.02em}
+body.embed .bar i,.bar i{background:var(--charcoal)}

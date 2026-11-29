@@ -1,0 +1,9 @@
+{
+  "version": "1.17.0",
+  "release_date": "2026-11-30",
+  "name": "My forms is the six manual forms",
+  "notes": [
+    "My forms lists the six Forms from the manual and nothing else, always all six",
+    "Site supervisor renamed Training Entity Supervisor throughout, including the seed data"
+  ]
+}

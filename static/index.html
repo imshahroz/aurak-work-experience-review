@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURAK Work Experience Training</title>
+<meta name="theme-color" content="#0E1013">
+<link rel="stylesheet" href="/static/portal.css?v=1.17.0">
+<link rel="stylesheet" href="/static/theme-executive.css?v=0.22.0">
+<link rel="stylesheet" href="/static/manager-v12.css?v=1.12.0">
+<link rel="stylesheet" href="/static/student-v13.css?v=1.17.0">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Site">
+    <a class="brand" href="#/welcome" aria-label="Choose a portal role">
+      <img src="/static/aurak-logo.png" alt="American University of Ras Al Khaimah">
+      <span>Work Experience Training</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Primary"></nav>
+    <div class="side-foot">Local prototype · synthetic data<br>Notifications are simulated.</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <a class="welcome-brand" href="#/welcome" aria-label="AURAK Internship System home"><img src="/static/aurak-logo.png" alt="American University of Ras Al Khaimah"><span>AURAK Internship System</span></a>
+      <button class="btn quiet menu-btn" id="menu" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"></button>
+      <a class="mobile-brand" href="#/welcome" aria-label="Choose a portal role"><img src="/static/aurak-logo.png" alt="AURAK"></a>
+      <div class="where" id="where"></div>
+      <a class="btn sm quiet" href="#/welcome" id="choose-role">Choose role</a>
+      <a class="btn sm quiet" href="#/welcome?show=partners" id="open-partners">Partners</a>
+      <div class="switcher" role="group" aria-label="Prototype role switcher">
+        <span class="proto">Prototype</span>
+        <label for="role">View as</label>
+        <select id="role"></select>
+        <button class="btn quiet sm" id="proto-tools" type="button" aria-label="Prototype tools: guide, role overview, reset demo data"></button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="page" id="view"><div class="loading">Loading portal…</div></div>
+      <div id="ops-host" hidden></div>
+    </main>
+    <footer class="foot">American University of Ras Al Khaimah · ARISE Work Experience Program · Local pilot with synthetic records</footer>
+  </div>
+</div>
+<dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg-head"><h2 id="dlg-title"></h2><button class="btn quiet sm" type="button" id="dlg-x" aria-label="Close"></button></div><div class="dlg-body" id="dlg-body"></div><div class="dlg-foot" id="dlg-foot"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/ui.js"></script>
+<script src="/static/model.js"></script>
+<script src="/static/doc-labels.js"></script>
+<script src="/static/lesson-ui.js"></script>
+<script src="/static/record.js"></script>
+<script src="/static/int101.js"></script>
+<script src="/static/views-student.js"></script>
+<script src="/static/views-acsd.js"></script>
+<script src="/static/views-misc.js"></script>
+<script src="/static/phases.js"></script>
+<script src="/static/manager.js"></script>
+<script src="/static/stages.js"></script>
+<script src="/static/setup.js"></script>
+<script src="/static/review-banner.js"></script>
+<script src="/static/app.js?v=1.17.0"></script>
+</body>
+</html>
