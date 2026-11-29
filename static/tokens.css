@@ -1,0 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap");
+/* AURAK Internship Portal · executive design tokens
+   Shared by the portal shell, the Dash operations dashboard, Program Configuration and the workspace page.
+   Neutrals carry the interface. AURAK crimson is reserved for primary actions, active state and key highlights.
+   Gold is a hairline and prestige accent only. Fonts fall back to Georgia and the system sans when offline. */
+:root{
+  /* AURAK signature accent (names kept so every existing rule inherits the new palette) */
+  --maroon:#A2262C; --maroon-dark:#85191F; --maroon-tint:#FAF2F1; --maroon-line:#E6C9C7;
+  /* Warm slate and charcoal (formerly the blue family) */
+  --blue:#2A2E35; --blue-dark:#17191D; --blue-tint:#F1EEE9; --blue-line:#DDD8CF;
+  /* Executive neutrals */
+  --obsidian:#0E1013; --charcoal:#1A1D22; --slate:#2A2E35; --alabaster:#F6F4F0; --paper:#FBFAF8;
+  --ink:#15171B; --muted:#585D66; --faint:#6A6E76;
+  --line:#E4E0D8; --line-strong:#CEC8BD; --surface:#F6F4F0; --white:#FFFFFF;
+  /* Prestige metal: gold is decorative; use --gold-text for any text on light surfaces */
+  --gold:#B08D57; --gold-light:#D4B67F; --gold-text:#7A5C2B;
+  --ok:#1D6B4B; --ok-tint:#E8F3EC; --warn:#7A4B00; --warn-tint:#FFF4DB;
+  --radius:8px; --radius-sm:5px; --radius-lg:14px;
+  --font:"Hanken Grotesk","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --ease:cubic-bezier(.2,.7,.2,1); --t:180ms;
+  --shadow-1:0 1px 1px rgba(14,16,19,.03),0 8px 24px -14px rgba(14,16,19,.14);
+  --shadow-2:0 1px 2px rgba(14,16,19,.04),0 24px 48px -24px rgba(14,16,19,.22);
+  --focus:0 0 0 2px #fff,0 0 0 4px #1A1D22;
+}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
