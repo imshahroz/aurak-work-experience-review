@@ -1,9 +1,11 @@
 {
-  "version": "1.17.0",
-  "release_date": "2026-11-30",
-  "name": "My forms is the six manual forms",
+  "version": "1.18.0",
+  "release_date": "2026-12-09",
+  "name": "Prelaunch: homepage, My Dashboard and configured cycles",
   "notes": [
-    "My forms lists the six Forms from the manual and nothing else, always all six",
-    "Site supervisor renamed Training Entity Supervisor throughout, including the seed data"
+    "Homepage rebuilt to the approved design: one student sign-in, staff access secondary, Become an AURAK Partner enquiry, agreed footer",
+    "My Dashboard added and separated from My Internship Journey, with announcements and a notification bell",
+    "Cycle dates, activity deadlines, announcements and report export moved into Program Configuration",
+    "Eligibility application autofills verified student data as read-only and carries a unique application ID"
   ]
 }

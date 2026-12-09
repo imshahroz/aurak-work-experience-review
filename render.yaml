@@ -5,9 +5,7 @@ services:
     plan: free
     healthCheckPath: /healthz
     envVars:
-      # Open review: anyone with the link can read it. The data is invented and every page
-      # carries the prototype banner. Set REVIEW_OPEN to no and add REVIEW_PASSWORD to close it.
       - key: REVIEW_OPEN
-        value: "yes"
+        value: "yes"   # open review link, no password. Remove this to require REVIEW_PASSWORD.
       - key: REVIEW_PASSWORD
-        sync: false   # unused while REVIEW_OPEN is yes; set it in the dashboard to close the site
+        sync: false    # you type this in the Render dashboard; it is never stored in the files

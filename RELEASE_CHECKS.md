@@ -1,3 +1,10 @@
+## V1.18 checks
+
+- New suite `test_prelaunch.py`: 70 checks, one block per row of the prelaunch tracker, plus desktop, tablet, phone and keyboard checks. It prints the row number with each assertion, so the run is the evidence column of `PRELAUNCH_CHECKLIST.md`.
+- All existing suites pass: test_phases, test_hub, test_setup, test_journeys, test_student_names, test_forms, test_workflow, test_campus, test_insights, test_explorer. Four of them were updated for the new structure, not weakened: the homepage selector changed from `.stage` to `.hero-band`, the student role now lands on My Dashboard so the journey suites navigate there explicitly, and the four summary tiles are asserted on the dashboard instead of the journey.
+- Checked by hand in the browser: the partner enquiry submits and appears under Program Configuration, an announcement reaches the student dashboard and disappears when removed, changing the application close date in the Cycle calendar changes the date on the student dashboard and the journey, and an existing Form 1 draft still opens with its saved values after the identity fields became read-only.
+- Not tested here: Windows Start.bat, screen readers, Edge and Safari, the Docker build and the hosted site. AURAK single sign-on, the student information system, notification delivery and the partner mailbox are not connected, and the portal states that on screen rather than simulating success.
+
 ## V1.17 checks
 
 - All suites pass: test_phases, test_hub, test_setup, test_journeys, test_student_names, test_forms, test_workflow, test_campus, test_insights, test_explorer.

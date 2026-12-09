@@ -7,7 +7,7 @@ from fastapi import HTTPException,Request,File,Form,UploadFile
 from fastapi.responses import JSONResponse,Response,FileResponse
 from catalogue import D,REF,ST,SI,AC,MG,CO,AU,AD,HR
 from access import MANAGER_KEY,SESSIONS
-import readiness
+import readiness, portal_api
 ROLES=[ST,SI,AC,CO,AU,AD,HR]
 PENDING='Pending Verification'; RETURN='Returned for Correction'; OK='Approved'
 def err(n,msg):raise HTTPException(n,msg)
@@ -82,17 +82,17 @@ def install(core):
  def may(role,d):
   return demo or role in [MG,d['owner'],*d['review']] or (role==ST and d['code'] in ['GRADE','CLOSE'])
  def actor(d,r):return d['review'][r['step']] if r['state']==PENDING else d['owner']
- def deadline(k,p,code):
-  if code=='FORM1':
-   try:
-    s,y=k['term'].split();return {'Fall':f'{y}-05-15','Spring':f'{int(y)-1}-09-15','Summer':f'{y}-01-15'}[s]
-   except (KeyError,ValueError):return ''
+ def deadline(c,k,p,code):
+  """A published date, never one written into the code: the cycle ARISE configured decides."""
+  cyc=portal_api.cycle_row(c,k['term'],k['course'])
+  anchor=portal_api.ANCHOR.get(code)
+  if anchor and cyc.get(anchor):return cyc[anchor]
   if p.get('start_date') and (code.startswith('WEEK') or code=='VISIT'):
    n=4 if code=='VISIT' else int(code[4:]);return (date.fromisoformat(p['start_date'])+timedelta(days=n*7-1)).isoformat()
   return ''
  def readplan(c,k,p,code):
   plan=obj(c.execute('SELECT details,due,makeup FROM campus_plan WHERE (term,course,code)=(?,?,?)',(k['term'],k['course'],code)).fetchone())
-  return dict(details=plan.get('details') or 'Session or course instructions have not been published.',due=plan.get('due') or deadline(k,p,code),makeup=plan.get('makeup') or 'Contact ARISE for an approved make-up or reassessment before submitting.')
+  return dict(details=plan.get('details') or 'Session or course instructions have not been published.',due=plan.get('due') or deadline(c,k,p,code),makeup=plan.get('makeup') or 'Contact ARISE for an approved make-up or reassessment before submitting.')
  def block(c,k,p,code):
   if prep(code):return ''
   if not p:return 'A confirmed selection is needed.'
@@ -161,7 +161,7 @@ def install(core):
    if due:
     try:date.fromisoformat(due)
     except ValueError:err(400,'Invalid deadline.')
-   if code=='FORM1' and due and due!=deadline(k,{},code) and not str(x.get('details','')).strip():err(400,'Record the published revised deadline authority in the instructions.')
+   if code=='FORM1' and due and due!=deadline(c,k,{},code) and not str(x.get('details','')).strip():err(400,'Record the published revised deadline authority in the instructions.')
    c.execute('INSERT OR REPLACE INTO campus_plan VALUES(?,?,?,?,?,?)',(k['term'],k['course'],code,str(x.get('details',''))[:6000],due,str(x.get('makeup',''))[:4000]))
    log(c,k,0,code,0,who,'Published plan','Course and term schedule updated');return {'ok':True}
  @app.get('/campus/{cid}/home')
@@ -176,7 +176,9 @@ def install(core):
     for code,d in D.items():
      if prep(code)!=(not pid) or not may(who[0],d):continue
      r=get(c,k,pid,code);responsible=actor(d,r) if r['state']!=OK else ''
-     tasks.append(dict(code=code,pid=pid,title=d['title'],stage=d['stage'],state=r['state'],responsible=responsible,due=readplan(c,k,p,code)['due'],blocked=block(c,k,p,code)))
+     have={a[0] for a in c.execute('SELECT DISTINCT label FROM campus_file WHERE cid=? AND pid=? AND code=?',(k['id'],pid,code))}
+     missing=[u for u in d['uploads'] if u not in have] if r['state'] in ('Draft',RETURN) else []
+     tasks.append(dict(code=code,pid=pid,title=d['title'],stage=d['stage'],state=r['state'],responsible=responsible,due=readplan(c,k,p,code)['due'],blocked=block(c,k,p,code),missing_docs=missing))
    notices=[]
    for t in tasks:
     if e:=c.execute('SELECT action,notes,ts FROM campus_event WHERE cid=? AND pid=? AND code=? ORDER BY id DESC LIMIT 1',(cid,t['pid'],t['code'])).fetchone():
@@ -189,7 +191,12 @@ def install(core):
    if who[0] in [SI,AU,HR]:k={i:k[i] for i in ['id','sid','course','term','program']};elig={};applications=[]
    past=core.rows(c.execute("SELECT activity_name,status,verified_by FROM preparation WHERE student_id=? AND term=? AND status!='Not started'",(k['sid'],k['term']))) if who[0] in [MG,ST,AC] else []
    survey_status=[dict(code=code,pid=p['placement_id'],title=D[code]['title'],state=get(c,k,p['placement_id'],code)['state']) for p in ps for code in ['F5','F6']] if who[0]==ST else []
-   return dict(as_of=core.today().isoformat(),case=k,legacy=past,survey_status=survey_status,placements=ps,tasks=tasks,notifications=sorted(notices,key=lambda n:n['ts'],reverse=True)[:8],eligibility=elig,opportunities=opps,applications=applications)
+   if k.get('term') and k.get('course'):
+    k['app_id']=portal_api.app_id(k)
+    nm=c.execute('SELECT full_name,source FROM student_directory WHERE student_id=?',(k['sid'],)).fetchone()
+    k['full_name']=nm['full_name'] if nm else ''
+    k['identity_source']=nm['source'] if nm else 'Not connected to the student information system'
+   return dict(as_of=core.today().isoformat(),case=k,cycle=portal_api.cycle_row(c,k.get('term',''),k.get('course','')),legacy=past,survey_status=survey_status,placements=ps,tasks=tasks,notifications=sorted(notices,key=lambda n:n['ts'],reverse=True)[:8],eligibility=elig,opportunities=opps,applications=applications)
  # Internal read model for the local Dash application; reuse the same case rules.
  if demo:
   def dashboard_cases():
@@ -208,11 +215,21 @@ def install(core):
     r['body']['Daily entries']=[{'date':a['work_date'],'in':a['check_in'],'out':a['check_out'],'break':a['break_minutes']} for a in c.execute('SELECT * FROM attendance WHERE placement_id=? ORDER BY work_date',(pid,))]
    hdr={'Student ID':k['sid'],'Programme':k['program'],'Course':k['course'],'Term':k['term']}
    if p:hdr.update({'Host':p['legal_name'],'Placement role':p['role_title'],'Placement dates':str(p['start_date'])+' – '+str(p['end_date'])})
-   if code=='FORM1':hdr.update({'School':k['school'],'Earned credits':k['earned_credits'],'CGPA':k['cgpa']})
+   locked=[]
+   if code=='FORM1':
+    hdr.update({'School':k['school'],'Earned credits':k['earned_credits'],'CGPA':k['cgpa']})
+    # Verified student data is written in, not asked for. The student cannot edit these, and the
+    # stored answer always matches the record the university holds.
+    nm=c.execute('SELECT full_name FROM student_directory WHERE student_id=?',(k['sid'],)).fetchone()
+    em=c.execute('SELECT student_email FROM students WHERE student_id=? AND term=? AND course_code=?',(k['sid'],k['term'],k['course'])).fetchone()
+    verified={'Full name':(nm['full_name'] if nm else ''),'AURAK email':(em['student_email'] if em else '')}
+    for label,value in verified.items():
+     if value:r['body'][label]=value;locked.append(label)
+    hdr['Application ID']=portal_api.app_id(k)
    if r['state']==OK:
     saved=c.execute('SELECT snapshot FROM campus_revision WHERE (cid,pid,code,rev)=(?,?,?,?)',(cid,pid,code,r['rev'])).fetchone()
     if saved:hdr=json.loads(saved[0])['header']
-   return dict(**d,**r,header=hdr,resources=resources,plan=readplan(c,k,p,code),files=files,reference=REF.get(d['source'],''),history=core.rows(c.execute('SELECT rev,role,name,action,notes,ts FROM campus_event WHERE cid=? AND pid=? AND code=? ORDER BY id',(cid,pid,code))),blocked=block(c,k,p,code),responsible=actor(d,r))
+   return dict(**d,**r,locked=locked,header=hdr,resources=resources,plan=readplan(c,k,p,code),files=files,reference=REF.get(d['source'],''),history=core.rows(c.execute('SELECT rev,role,name,action,notes,ts FROM campus_event WHERE cid=? AND pid=? AND code=? ORDER BY id',(cid,pid,code))),blocked=block(c,k,p,code),responsible=actor(d,r))
  def editable(who,d,r):
   if who[0]!=d['owner'] or r['state'] not in ['Not Started','Draft',RETURN]:err(403,'Only the assigned author can edit an open draft.')
  def write(c,k,pid,code,r):
@@ -354,7 +371,10 @@ def install(core):
       if code=='WRA' and x.get('passed') is not True:err(422,'Verify a passing result or return for reassessment.')
       if code=='FORM1':
        submitted=c.execute("SELECT MIN(ts) FROM campus_event WHERE cid=? AND pid=0 AND code='FORM1' AND action='submit'",(cid,)).fetchone()[0]
-       if submitted and submitted[:10]>readplan(c,k,p,code)['due']:err(409,'Late application. Confirm a revised university deadline or refer this case to ARISE.')
+       # Only a published deadline can make an application late. With no cycle configured there is
+       # no date to be late against, and inventing one would reject a valid application.
+       published=readplan(c,k,p,code)['due']
+       if submitted and published and submitted[:10]>published:err(409,'Late application. Confirm a revised university deadline or refer this case to ARISE.')
 
      r['step']+=1
      if r['step']==len(d['review']):r['state']=OK
@@ -441,4 +461,5 @@ def install(core):
  _emp.install(core,identity,MG,err)
  import setup_wizard as _sw
  _sw.install(core,identity,MG,err)
+ portal_api.install(core,identity,case,err,D,MG,ST)
  readiness.install(core,case,identity,approved,get,log,write,D,err,ST,MG,OK,demo)
