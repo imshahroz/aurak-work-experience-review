@@ -9,7 +9,7 @@ const isManager=()=>S.me?.role==='ARISE Manager';
 const isStudent=()=>S.me?.role==='Student';
 const CASE_LABEL={DEMO001:'Cleared placement',DEMO002:'New applicant',DEMO003:'Workshop submitted',DEMO004:'Eligibility not met'};
 const caseLabel=k=>k.sid+(CASE_LABEL[k.sid]?' · '+CASE_LABEL[k.sid]:'');
-const roleHome=role=>role==='Student'?'journey':role==='ARISE Manager'?'pipeline':ARISE.includes(role)?'operations':'work';
+const roleHome=role=>role==='Student'?'dashboard':role==='ARISE Manager'?'pipeline':ARISE.includes(role)?'operations':'work';
 
 const STAGES=[
  {key:'eligibility',name:'Eligibility',hint:'Confirm you meet the academic requirements and submit your Confirmation of Eligibility Application (Form 1).'},

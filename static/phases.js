@@ -1,11 +1,12 @@
 'use strict';
 /* Two phases for Student and ARISE Manager: Pre-Internship, then During Internship.
    This layer only regroups records the portal already holds (same forms, same workflows, same API). */
-const PHASES=[['pre','Pre-Internship'],['during','During the placement']];
+const PHASES=[['pre','Before Your Internship'],['during','During & Completing Your Internship']];
+const PHASE_SUB={pre:'Standard 16-week preparation period',during:'Standard eight-week placement · three-credit course'};
 const inPhase=(t,ph)=>ph==='pre'?bucket(t)<=1:bucket(t)>=2;
 const phaseTasks=(h,ph)=>h.tasks.filter(t=>inPhase(t,ph));
 const phaseDefault=h=>{const j=journeyOf(h);return j.current>=2||j.finished?'during':'pre'};
-const phaseName=t=>inPhase(t,'pre')?'Pre-Internship':'During the placement';
+const phaseName=t=>inPhase(t,'pre')?'Before Your Internship':'During & Completing Your Internship';
 const approvedOf=ts=>ts.filter(t=>t.state==='Approved').length;
 const openTasks=ts=>ts.filter(t=>t.state!=='Approved');
 
@@ -15,24 +16,6 @@ function phaseTabs(active,base,labels={}){
 const tile=(label,value,sub='',extra='',cls='')=>`<div class="sumtile ${cls}"><span class="st-l">${esc(label)}</span><strong class="st-v">${value}</strong>${sub?`<span class="st-s">${sub}</span>`:''}${extra}</div>`;
 const bar=(done,total,label)=>`<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="${esc(label)}"><i style="width:${total?100*done/total:0}%"></i></div>`;
 const secStatus=ts=>!ts.length?pill('Not started yet'):approvedOf(ts)===ts.length?pill('Complete','ok','check'):pill(approvedOf(ts)+' of '+ts.length+' approved','review');
-
-/* ---------- Student: status strip ----------
-   Four things, in the order a student asks them: where am I, what is done,
-   what needs me, what is with someone else. The single next action follows below. */
-function studentSummary(h,tab){
- const j=journeyOf(h),ts=phaseTasks(h,tab),done=approvedOf(ts);
- const mine=h.tasks.filter(t=>!t.blocked&&t.state!=='Approved'&&t.responsible==='Student');
- const ret=mine.filter(t=>t.state==='Returned for Correction');
- const waiting=h.tasks.filter(t=>t.state==='Pending Verification');
- const stage=j.finished?'Completed':j.notEligible?'Eligibility criteria not met':STAGES[j.current].name;
- const attnSub=ret.length?plural(ret.length,'record')+' returned for correction':mine.length?'ready for you to start or finish':'nothing is waiting on you';
- const attnBtn=mine.length?`<a class="btn sm ${ret.length?'primary':''}" href="#next-action">See what to do ${icon('arrow-right','sm')}</a>`:'';
- return `<div class="sumtiles four" aria-label="Where you are">
-  ${tile('Where you are',esc(stage),'Stage '+(j.finished?5:j.current+1)+' of 5 · '+(j.current>=2||j.finished?'During the placement':'Pre-Internship'))}
-  ${ts.length?tile('Completed',done+' of '+ts.length,'approved in '+(tab==='pre'?'Pre-Internship':'During the placement'),bar(done,ts.length,'Records approved in this phase')):tile('Completed','Not started','records appear once a placement is confirmed')}
-  ${tile('Needs your attention',String(mine.length),attnSub,attnBtn,mine.length?(ret.length?'attn-bad':'attn-warn'):'attn-ok')}
-  ${tile('Waiting on others',String(waiting.length),waiting.length?'with a reviewer, nothing for you to do':'no record is in review')}</div>`;
-}
 
 /* The one best next action, always visible, directly under the status strip. */
 function nextActionBlock(h){
@@ -111,9 +94,13 @@ function portalRequirements(h,j){
 }
 /* The manual's description of the 16 weeks, kept out of the way until someone wants it. */
 function prepAbout(){
- return `<details class="about-prep" id="sec-about-prep"><summary>${icon('info','sm')}How the 16 weeks work</summary>
- <div class="about-body"><p class="small">Preparation runs for 16 weeks before you enrol in the work experience training course. It does not carry credit and is not an extra course. By the end of it you should be able to prepare a professional application, explain the duties and learning outcomes of your placement, follow workplace conduct and safety expectations, and use AURAK's reporting channels. You must pass the Work Readiness Assessment, and AURAK must clear your placement, before you can enrol.</p>
- <p class="small muted">ARISE runs the workshops and tracks completion. Your School provides programme preparation, and your Academic Supervisor gives the individual briefing. If the standard schedule would delay your graduation, your School Dean can approve an adjusted one.</p></div></details>`;
+ const need=['Complete the required workshops and training modules.','Prepare your CV and professional application.','Understand workplace expectations, safety and reporting procedures.','Confirm your internship placement and learning objectives.','Pass the Work Readiness Assessment.','Obtain final placement approval before registering.'];
+ const who=[['ARISE','Career preparation, workshops and placement coordination.'],['Your School','Academic requirements and programme specific preparation.'],['Academic Supervisor','Individual guidance and academic briefing.']];
+ return `<details class="about-prep" id="sec-about-prep"><summary>${icon('info','sm')}Understanding your 16-week preparation plan</summary>
+ <div class="about-body"><p class="small">The 16 week preparation period helps you get ready for your internship. It takes place before course registration and carries no additional academic credits.</p>
+ <div class="about-cols"><div><h4>Before starting your internship, you will need to</h4><ul class="plain tick">${need.map(x=>`<li>${icon('check-circle','sm')}<span>${esc(x)}</span></li>`).join('')}</ul></div>
+ <div><h4>Who will support you?</h4><dl class="about-who">${who.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div></div>
+ <p class="small muted">If the standard schedule delays your studies or graduation, contact ARISE. Adjustments require School Dean approval.</p></div></details>`;
 }
 function studentPre(h){const j=journeyOf(h);return prepAbout()+portalRequirements(h,j)}
 
@@ -192,16 +179,16 @@ function studentDuring(h){
 /* ---------- Student page ---------- */
 async function viewStudentJourney(view,params=new URLSearchParams()){
  await loadCurrent();
- const h=S.home;if(!h){view.innerHTML=pageHead({title:'My work experience training'})+emptyState('No student record is linked to this account','Contact ARISE.');return}
+ const h=S.home;if(!h){view.innerHTML=pageHead({title:'My Internship Journey'})+emptyState('No student record is linked to this account','Contact ARISE.');return}
  S.asof=h.as_of;
  const tab=['pre','during'].includes(params.get('tab'))?params.get('tab'):phaseDefault(h);
  const pre=phaseTasks(h,'pre'),dur=phaseTasks(h,'during');
- const labels={pre:approvedOf(pre)+' of '+pre.length+' approved',during:dur.length?approvedOf(dur)+' of '+dur.length+' approved':'Opens once you are cleared to start'};
+ const labels={pre:PHASE_SUB.pre+' · '+approvedOf(pre)+' of '+pre.length+' approved',during:PHASE_SUB.during+(dur.length?' · '+approvedOf(dur)+' of '+dur.length+' approved':'')};
  const pick=S.me.demo&&S.me.cases.length>1?`<label class="small muted" for="case-pick" style="display:grid;gap:3px;font-weight:600">Demo student<select id="case-pick" class="input" style="min-height:36px;width:auto">${S.me.cases.map(k=>`<option value="${k.id}" ${k.id===S.cid?'selected':''}>${esc(caseLabel(k))}</option>`).join('')}</select></label>`:'';
  const draw=()=>{
-  view.innerHTML=pageHead({title:'My work experience training',lead:h.case.program+' · '+h.case.course+' · '+h.case.term,actions:pick})+studentSummary(h,tab)+nextActionBlock(h)+
-   `<h2 class="phase-h">Your training, in two parts</h2><p class="phase-lead small muted">Everything you do sits in one of these. Select a part to see its steps in order.</p>`+phaseTabs(tab,'journey',labels)+
-   `<div class="cols phase-cols"><div>${tab==='pre'?studentPre(h):studentDuring(h)}</div><aside class="stack">${asideHtml(h,'Student')}</aside></div>`;
+  view.innerHTML=pageHead({title:'My Internship Journey',lead:'Complete your preparation and track each requirement in one place. '+h.case.program+' · '+h.case.course+' · '+h.case.term,actions:pick})+nextActionBlock(h)+
+   `<h2 class="phase-h">Your internship, in two parts</h2><p class="phase-lead small muted">Select a part to see its activities in order, with the purpose, due date, status and who acts next.</p>`+phaseTabs(tab,'journey',labels)+
+   `<div class="cols phase-cols"><div>${tab==='pre'?studentPre(h):studentDuring(h)}</div><aside class="stack">${asideHtml(h,'Student',{compact:true})}</aside></div>`;
   const sel=$('#case-pick');if(sel)sel.onchange=async()=>{S.cid=+sel.value;await viewStudentJourney(view,params)};
   const tg=$('#tl-toggle');if(tg)tg.onclick=()=>{const open=tg.dataset.open!=='1';view.querySelectorAll('.tl-card').forEach(d=>d.open=open);tg.dataset.open=open?'1':'0';tg.textContent=open?'Collapse all':'Expand all'};
  };

@@ -13,7 +13,7 @@ async function mountRecord(el,cid,pid,code,ctx){
  await render(ctx.flash);
 }
 
-const FROM={pipeline:['Manager home','#/pipeline'],operations:['ARISE Operations','#/operations'],queue:['Review queue','#/queue'],students:['Students','#/students'],records:['All records','#/records'],work:['My work','#/work'],journey:['My journey','#/journey'],forms:['My forms','#/forms'],training:['Training modules','#/training']};
+const FROM={pipeline:['Manager home','#/pipeline'],operations:['ARISE Operations','#/operations'],queue:['Review queue','#/queue'],students:['Students','#/students'],records:['All records','#/records'],work:['My work','#/work'],journey:['My Internship Journey','#/journey'],forms:['My Applications & Documents','#/forms'],training:['Career Preparation','#/training'],dashboard:['My Dashboard','#/dashboard'],dates:['Important Dates','#/dates'],opportunities:['Find an Internship','#/opportunities']};
 async function viewRecord(view,rest,params){
  const [cid,pid,code]=[+rest[0],+rest[1],decodeURIComponent(rest[2]||'')];
  const from=FROM[params.get('from')]||[isStudent()?'My journey':'Home','#/'+roleHome(S.me.role)];

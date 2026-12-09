@@ -7,18 +7,31 @@ const setStage=(cid,i)=>{stageSel[cid]=i;sessionStorage.setItem('stageSel',JSON.
 function actionFor(h,t,role){
  const href=recordHref(h.case.id,t.pid,t.code,'journey');
  const mine=t.responsible===role&&!t.blocked&&t.state!=='Approved';
- let label='View',cls='',aria='';
- if(mine&&t.state==='Returned for Correction'){label='Correct and resubmit';cls='primary'}
- else if(mine&&t.state==='Pending Verification'){label='Review';cls='primary'}
- else if(mine&&t.state==='Draft'){label='Continue'}
- else if(mine){label=role==='Student'&&/^SKILL/.test(t.code)?'Open module':'Start'}
+ /* Three labels only, the way the approved journey design sets them out: Start, Continue or View. */
+ let label='View',cls='';
+ if(mine&&['Returned for Correction','Draft'].includes(t.state)){label='Continue';cls='primary'}
+ else if(mine&&t.state==='Pending Verification'){label=role==='Student'?'View':'Review';cls=role==='Student'?'':'primary'}
+ else if(mine){label=role==='Student'&&/^SKILL/.test(t.code)?'Start':'Start';cls='primary'}
  return `<a class="btn sm ${cls}" href="${href}" aria-label="${esc(label+': '+docName(t))}">${label}</a>`;
+}
+/* Who the student is waiting for, in the words the design uses. */
+function leadBy(t,role){
+ const r=S.reqs[t.code]||{};
+ if(t.state==='Approved')return '';
+ if(t.state==='Pending Verification')return `<span>${icon('clock','sm')}With ${esc(t.responsible)}</span>`;
+ if(r.owner&&r.owner!==role&&role==='Student'){
+  const who=/ARISE/.test(r.owner)?'ARISE-led':/supervisor/i.test(r.owner)?'Supervisor-led':esc(r.owner)+'-led';
+  return `<span>${icon('user','sm')}${who}, nothing to submit</span>`;
+ }
+ if(!t.blocked&&t.responsible&&t.responsible!==role)return `<span>${icon('user','sm')}${esc(t.responsible)} to act</span>`;
+ return '';
 }
 function requirementRow(h,t,role){
  const due=dueInfo(t,h.as_of),lines=t.state==='Approved'?[]:reqLines(t);
- const who=t.state==='Pending Verification'?`<span>${icon('clock','sm')}With ${esc(t.responsible)}</span>`:t.state!=='Approved'&&!t.blocked&&t.responsible&&t.responsible!==role?`<span>${icon('user','sm')}${esc(t.responsible)} to act</span>`:'';
- return `<li class="req ${t.state==='Returned for Correction'?'returned':''}"><div><div class="title">${docTitle(t)} ${badge(t.state,t.blocked)}${due?pill(due.text,due.cls,due.overdue?'alert':'calendar'):''}</div>
- <div class="meta">${who}${t.blocked&&t.state!=='Approved'?`<span>${icon('lock','sm')}${esc(relabelText(t.blocked))}</span>`:''}${lines.map(l=>`<span>${icon(l.ic,'sm')}${esc(l.text)}</span>`).join('')}</div>
+ const purpose=(S.reqs[t.code]||{}).detail||'';
+ return `<li class="req ${t.state==='Returned for Correction'?'returned':''}"><div><div class="title">${docTitle(t)} ${badge(t.state,t.blocked)}${due?pill(due.text,due.cls,due.overdue?'alert':'calendar'):t.due?'':pill('Published plan')}</div>
+ ${purpose?`<p class="req-purpose">${esc(purpose)}</p>`:''}
+ <div class="meta">${leadBy(t,role)}${t.blocked&&t.state!=='Approved'?`<span>${icon('lock','sm')}${esc(relabelText(t.blocked))}</span>`:''}${lines.map(l=>`<span>${icon(l.ic,'sm')}${esc(l.text)}</span>`).join('')}</div>
  ${t.feedback?`<div class="fb"><b>Feedback from ${esc(t.feedback.by)}</b>${esc(t.feedback.notes)}</div>`:''}</div>
  <div class="actions">${t.blocked&&t.state!=='Approved'?'':actionFor(h,t,role)}</div></li>`;
 }
@@ -103,15 +116,17 @@ function nextCardHtml(h,ns){
  if(ns.kind==='done')return `<div class="next done"><div><div class="eyebrow">Journey complete</div><h2>Every stage is complete</h2><p class="why">Your internship file has been closed. Completed records stay available in each stage.</p></div></div>`;
  return `<div class="next"><div><div class="eyebrow">Up to date</div><h2>No action is needed at the moment</h2><p class="why">The next stage opens once the current one is complete.</p></div></div>`;
 }
-function asideHtml(h,role){
+function asideHtml(h,role,opts={}){
  const total=h.tasks.length,done=h.tasks.filter(t=>t.state==='Approved').length;
  const dl=h.tasks.filter(t=>t.due&&t.state!=='Approved').map(t=>({t,d:dueInfo(t,h.as_of)})).filter(x=>x.d&&(x.d.overdue||x.d.soon||dayDiff(h.as_of,x.t.due)<=45)).sort((a,b)=>a.t.due.localeCompare(b.t.due)).slice(0,4);
  const act={submit:'submitted',return:'returned',approve:'approved',draft:'saved a draft for','Attachment saved':'attached a file to'};
  const feed=h.notifications.filter(n=>act[n.action]).slice(0,4);
+ if(opts.compact)return `<section class="card"><h2>Deadlines</h2>${dl.length?`<ul class="timeline">${dl.map(x=>`<li class="${x.d.overdue?'bad':''}"><b><a href="${recordHref(h.case.id,x.t.pid,x.t.code,'journey')}">${esc(docName(x.t))}</a></b><div class="when">${fmtDate(x.t.due)} · ${esc(x.d.text)}</div></li>`).join('')}</ul>`:'<p class="small muted">No deadlines in the next 45 days. Dates appear here as ARISE publishes them.</p>'}</section>
+ <section class="card flat"><h2>Need help?</h2><p class="small muted">Read the manual-based FAQs, propose your own host, or report a concern.</p><p style="margin-top:8px"><a class="btn sm" href="#/support">Open Help &amp; Support</a></p></section>`;
  return `<section class="card"><h2>Overall progress</h2><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="Approved records"><i style="width:${total?100*done/total:0}%"></i></div><p class="small muted" style="margin-top:8px">${done} of ${total} records approved</p></section>
  <section class="card"><h2>Deadlines</h2>${dl.length?`<ul class="timeline">${dl.map(x=>`<li class="${x.d.overdue?'bad':''}"><b><a href="${recordHref(h.case.id,x.t.pid,x.t.code,'journey')}">${esc(docName(x.t))}</a></b><div class="when">${fmtDate(x.t.due)} · ${esc(x.d.text)}</div></li>`).join('')}</ul>`:'<p class="small muted">No deadlines in the next 45 days. Dates appear here as ARISE publishes them.</p>'}</section>
  <section class="card"><h2>Recent updates</h2>${feed.length?`<ul class="timeline">${feed.map(n=>`<li class="${n.action==='return'?'bad':n.action==='approve'?'ok':''}"><b>${esc(relabelText(n.title))}</b><div class="when">${esc(act[n.action])} · ${fmtDate(n.ts)}</div>${n.notes&&n.action==='return'?`<div class="note small">${esc(n.notes)}</div>`:''}</li>`).join('')}</ul>`:'<p class="small muted">Updates appear here as work progresses.</p>'}</section>
- ${role==='Student'?`<section class="card flat"><h2>Need help?</h2><p class="small muted">Read the manual-based FAQs, propose your own host, or report a concern.</p><p style="margin-top:8px"><a class="btn sm" href="#/support">Open FAQs & support</a></p></section>`:''}`;
+ ${role==='Student'?`<section class="card flat"><h2>Need help?</h2><p class="small muted">Read the manual-based FAQs, propose your own host, or report a concern.</p><p style="margin-top:8px"><a class="btn sm" href="#/support">Open Help &amp; Support</a></p></section>`:''}`;
 }
 
 function journeyPage(h,role,opts={}){
@@ -151,14 +166,14 @@ function bindJourney(root,h,rerender){
 /* ---------- Training modules ---------- */
 async function viewTraining(view,n,params){
  const cid=+(params.get('case')||S.cid);
- if(!S.me.cases.some(k=>k.id===cid)){view.innerHTML=pageHead({title:'Training modules'})+emptyState('No case selected');return}
+ if(!S.me.cases.some(k=>k.id===cid)){view.innerHTML=pageHead({title:'Career Preparation'})+emptyState('No case selected');return}
  if(!S.home||S.home.case.id!==cid)S.home=await loadHome(cid);
  const sum=await api('/readiness/'+cid),count=sum.modules.filter(m=>m.passed).length;
  const ev=num=>S.home.tasks.find(t=>t.code==='SKILL'+num);
- const crumbs=[{label:'Training modules',href:n?'#/training':''}];
+ const crumbs=[{label:'Career Preparation',href:n?'#/training':''}];
  const cert=sum.certificate?`<a class="btn sm" href="/readiness/${cid}/certificate" target="_blank" rel="noopener">${icon('award','sm')}View completion certificate</a>`:'';
  if(!n||sum.modules[n-1]?.locked){
-  view.innerHTML=pageHead({crumbs:[{label:'Home',href:'#/'+roleHome(S.me.role)},{label:'Training modules'}],title:'Training modules',lead:'Five modules. Walk the lesson one section at a time, then answer a five-question check. Score at least 4 of 5 to unlock the next module.',actions:cert})+
+  view.innerHTML=pageHead({crumbs:[{label:'Home',href:'#/'+roleHome(S.me.role)},{label:'Career Preparation'}],title:'Career Preparation',lead:'Five training modules. Walk the lesson one section at a time, then answer a five-question check. Score at least 4 of 5 to unlock the next module.',actions:cert})+
   `<div class="card" style="margin-bottom:var(--s4)"><div class="card-head"><h2>${count} of 5 modules passed</h2></div><div class="progress"><i style="width:${count*20}%"></i></div></div><ul class="reqs">${sum.modules.map(m=>{
    const e=ev(m.number);
    return `<li class="req"><div><div class="title">${m.number}. ${esc(m.title)} ${m.passed?pill('Quiz passed · best '+m.best+'/5','ok','check'):m.locked?pill('Locked','lock','lock'):m.attempts?pill('Not passed · best '+m.best+'/5',''):pill('Ready to start','review')}${m.passed&&e?badge(e.state):''}</div><div class="meta">${m.locked?`<span>${icon('lock','sm')}Pass module ${m.number-1} first</span>`:''}${m.attempts?`<span>${plural(m.attempts,'attempt')}</span>`:''}</div></div><div class="actions"><a class="btn sm ${!m.passed&&!m.locked?'primary':''}" href="#/training/${m.number}${cid!==S.cid?'?case='+cid:''}" ${m.locked?'aria-disabled="true"':''}>${m.passed?'Review lesson':m.locked?'Locked':m.attempts?'Retake quiz':'Start module'}</a></div></li>`}).join('')}</ul>`;
@@ -168,7 +183,7 @@ async function viewTraining(view,n,params){
  const e=ev(n);
  const prev=m.history.length?`<details class="fold" ${!m.passed?'open':''}><summary>Quiz results · latest score ${m.history[0].score}/5</summary><div style="padding:var(--s4)"><ol>${m.feedback.map((r,i)=>`<li style="margin-bottom:10px"><b>${esc(m.questions[i].prompt)}</b><br>Your answer: ${esc(m.questions[i].options[r.selected])}<br>Correct answer: ${esc(m.questions[i].options[r.correct])}<br><span class="muted">${esc(r.explanation)}</span></li>`).join('')}</ol><h3>Attempt history</h3><ul>${m.history.map(a=>`<li>${esc(fmtStamp(a.attempted_at))} · ${a.score}/5</li>`).join('')}</ul></div></details>`:'';
  const after=m.passed?`<div class="callout ok"><strong>${icon('check')} Quiz passed</strong>Your score is saved${n<5?' and the next module is unlocked':''}. Your training evidence still needs ARISE Manager verification before this requirement counts as approved.<div class="actions" style="margin-top:10px">${e?`<a class="btn primary sm" href="${recordHref(cid,0,'SKILL'+n,'training')}">${e.state==='Approved'?'View approved evidence':e.state==='Pending Verification'?'View submission':e.state==='Returned for Correction'?'Correct and resubmit evidence':'Submit evidence'}</a>`:''}${n<5?`<a class="btn sm" href="#/training/${n+1}">Next module</a>`:cert}</div></div>`:'';
- view.innerHTML=pageHead({crumbs:[{label:'Home',href:'#/'+roleHome(S.me.role)},{label:'Training modules',href:'#/training'},{label:'Module '+n}],title:m.title,lead:m.outcome,actions:`<span class="badge ${m.passed?'ok':''}">Module ${n} of 5</span>`})+
+ view.innerHTML=pageHead({crumbs:[{label:'Home',href:'#/'+roleHome(S.me.role)},{label:'Career Preparation',href:'#/training'},{label:'Module '+n}],title:m.title,lead:m.outcome,actions:`<span class="badge ${m.passed?'ok':''}">Module ${n} of 5</span>`})+
  `<div class="cols"><div class="stack lesson">${after}${prev}${lessonStepper(n,m,esc)}${isStudent()?practiceCard(n,esc):''}
  ${m.can_submit?`<section class="card" id="quiz-card"><h2>Knowledge check</h2><p class="muted small" style="margin-bottom:var(--s3)">Five questions, one at a time. You need at least 4 correct to pass, and you can retake it. Answers and explanations appear once you submit.</p><button class="btn primary" id="quiz-begin" type="button">${m.history.length?'Retake the check':'Start the check'}</button><form id="quiz" hidden><p class="q-prog" id="q-prog">Question 1 of ${m.questions.length}</p>${m.questions.map((q,i)=>`<fieldset class="q" ${i?'hidden':''}><legend>${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label class="opt"><input type="radio" required name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')}</fieldset>`).join('')}<p class="err" id="q-warn" role="alert"></p><p class="err" id="quiz-err" role="alert"></p><div class="q-nav"><button type="button" class="btn" id="q-back" disabled>Back</button><button type="button" class="btn primary" id="q-next">Next question ${icon('arrow-right','sm')}</button><button class="btn primary" type="submit" hidden>Submit all five answers</button></div></form></section>`:m.passed?'':`<div class="callout">Switch to the Student role to take this quiz.</div>`}</div>
  <aside class="stack"><section class="card"><h2>Modules</h2><ol class="timeline">${sum.modules.map(x=>`<li class="${x.passed?'ok':''}"><b>${x.number===n?esc(x.title):`<a href="#/training/${x.number}"${x.locked?' aria-disabled="true"':''}>${esc(x.title)}</a>`}</b><div class="when">${x.passed?'Passed':x.locked?'Locked':'Available'}</div></li>`).join('')}</ol></section></aside></div>`;
@@ -203,9 +218,14 @@ async function viewStudentForms(view,params){
  const mine=Object.fromEntries(recordRows(h).filter(r=>FORMS.includes(r.code)).map(r=>[r.code,r]));
  const rows=FORMS.map(code=>mine[code]||{code,cid:h.case.id,sid:h.case.sid,asof:h.as_of,pending:true,
    title:(S.reqs[code]||{}).title||code,stage:(S.reqs[code]||{}).stage||'',state:'Not started',responsible:'',due:null});
- view.innerHTML=pageHead({title:'My forms',lead:'The six forms in the AURAK Work Experience Training Manual, for '+h.case.sid+'.'})+
+ const apps=h.applications||[];
+ view.innerHTML=pageHead({title:'My Applications & Documents',lead:'Your application reference, the six forms in the AURAK Work Experience Training Manual, and the opportunities you applied to.'})+
+ `<section class="card appref"><div><h2>Application reference</h2><p class="small muted">One application per student, course and cycle. Quote this reference when you contact ARISE.</p></div><p class="appref-id">${esc(h.case.app_id||'Not issued yet')}</p><dl class="kv"><dt>Student ID</dt><dd>${esc(h.case.sid)}</dd><dt>Course and cycle</dt><dd>${esc(h.case.course)} · ${esc(h.case.term)}</dd><dt>School</dt><dd>${esc(h.case.school||'')}</dd></dl></section>`+
+ `<h2 class="sec-h">My forms</h2>`+
  recordsTable(rows,{from:'forms'})+
- `<p class="small muted" style="margin-top:14px">Your logbook, weekly reports, attendance sheet and the other templates are on <a href="#/journey">your journey</a>, with the step they belong to.</p>`;
+ `<p class="small muted" style="margin-top:14px">Your logbook, weekly reports, attendance sheet and the other templates are on <a href="#/journey">your journey</a>, with the step they belong to.</p>`+
+ `<h2 class="sec-h">My applications</h2>`+
+ (apps.length?`<ul class="reqs">${apps.map(a=>`<li class="req"><div><div class="title">${esc(a.role_title)} ${pill(a.status,a.status==='Submitted'?'review':a.status==='Selected'?'ok':'')}</div><div class="meta"><span>${icon('calendar','sm')}Applications close ${fmtDate(a.close_date)}</span></div></div><div class="actions"><a class="btn sm" href="#/opportunities">View</a></div></li>`).join('')}</ul>`:emptyState('You have not applied to an opportunity yet','Approved opportunities for your course appear under Find an Internship once your eligibility application is approved.'));
 }
 const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
 
@@ -236,7 +256,7 @@ const SUPPORT_FAQ=[
 ];
 async function viewSupport(view){
  await loadCurrent();const h=S.home;
- view.innerHTML=pageHead({title:'FAQs & support',lead:'Quick answers from the AURAK Work Experience Manual, plus a way to contact ARISE about a host or concern.'})+
+ view.innerHTML=pageHead({title:'Help & Support',lead:'Quick answers from the AURAK Work Experience Manual, plus a way to contact ARISE about a host or concern.'})+
  `<section class="card faq-card"><div class="faq-head"><div><h2>Frequently asked questions</h2><p class="small muted">Select a question to read the answer. Your published course plan and deadlines govern your individual case.</p></div><label class="faq-search">Find an answer<input id="faq-search" type="search" placeholder="Search hours, forms, placement…" aria-label="Search frequently asked questions"></label></div><div id="faq-list">${[...new Set(SUPPORT_FAQ.map(([category])=>category))].map(category=>`<section class="faq-section"><h3>${esc(category)}</h3>${SUPPORT_FAQ.filter(([c])=>c===category).map(([,q,a])=>`<details class="faq-item"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>`).join('')}</div><p id="faq-empty" class="muted" role="status" hidden>No matching questions. Try another term or use the support options below.</p></section><div class="cols"><div class="stack">
  <section class="card"><h2>Propose my own placement</h2><p class="muted small" style="margin-bottom:var(--s3)">Already have an employer in mind? Give ARISE the details and the written acceptance reference.</p><form class="form" id="own" onsubmit="return false">${[['company','Company'],['role','Proposed role'],['duties','Duties'],['reference','Written host acceptance reference']].map(([k,l])=>`<div class="field"><label for="s-${k}">${l}</label><input id="s-${k}" type="text"></div>`).join('')}<p class="err" id="own-err" role="alert"></p><div><button class="btn primary" type="submit">Submit to ARISE</button></div></form></section>
  <section class="card"><h2>Report a concern</h2><p class="muted small" style="margin-bottom:var(--s3)">Describe what happened. ARISE and your academic supervisor are notified.</p><form class="form" id="concern" onsubmit="return false"><div class="field"><label for="s-summary">What happened?</label><textarea id="s-summary"></textarea></div><p class="err" id="concern-err" role="alert"></p><div><button class="btn primary" type="submit">Submit to ARISE</button></div></form></section></div>
@@ -245,7 +265,7 @@ async function viewSupport(view){
   const x=Object.fromEntries(fields.map(k=>[k,$('#s-'+k).value]));x.pid=h.placements[0]?.placement_id;
   try{const v=await api('/campus/'+h.case.id+'/student-service/'+service,x);toast(v.message);fields.forEach(k=>$('#s-'+k).value='');$('#'+errId).textContent=''}catch(ex){$('#'+errId).textContent=ex.message}
  };
- $('#own').onsubmit=()=>send('self-placement',['company','role','duties','reference'],'own-err');
- $('#concern').onsubmit=()=>send('concern',['summary'],'concern-err');
+ $('#own').addEventListener('submit',ev=>{ev.preventDefault();send('self-placement',['company','role','duties','reference'],'own-err')});
+ $('#concern').addEventListener('submit',ev=>{ev.preventDefault();send('concern',['summary'],'concern-err')});
  $('#faq-search').oninput=ev=>{const q=ev.target.value.trim().toLowerCase();let found=0;$$('.faq-section',view).forEach(section=>{let count=0;$$('.faq-item',section).forEach(item=>{const match=item.textContent.toLowerCase().includes(q);item.hidden=!match;if(match){count++;found++}});section.hidden=!count});$('#faq-empty').hidden=!!found};
 }

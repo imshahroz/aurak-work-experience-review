@@ -79,6 +79,10 @@ function oneField(d,v,i){
  {
   const ask=(isStudent()&&v.ask)?v.ask:v.label;
   const val=d.body[v.label],id='f'+i,opt=v.required?'<span class="req-mark" title="Required"> *</span>':'<span class="hint"> (optional)</span>';
+  /* Verified student data is shown, not asked for. The value still submits, so the stored answer
+     always matches the record the university holds. */
+  if((d.locked||[]).includes(v.label))
+   return `<div class="field locked"><label for="${id}">${esc(v.label)}</label><input id="${id}" class="input derived" type="text" value="${esc(val)}" readonly aria-readonly="true"><span class="derived-note">${icon('lock','sm')}from your AURAK student record, so you cannot change it here</span></div>`;
   if(v.kind==='timesheet')return `<div class="field"><span class="lab">Daily entries${opt}</span><div id="times" class="stack tight">${(val?.length?val:[{}]).map(timesRow).join('')}</div><div><button type="button" class="btn sm" data-add>Add a day</button></div></div>`;
   if(v.kind==='check')return `<div class="field"><label class="check"><input id="${id}" type="checkbox" ${val?'checked':''}><span>${esc(v.label)}${opt}</span></label></div>`;
   let input;
@@ -158,7 +162,7 @@ function banners(d,ctx){
 
 /* ---------- Layout ---------- */
 function factsHtml(d){
- const keep=['Student ID','Programme','Course','Term','Host','Placement role','Placement dates'];
+ const keep=['Application ID','Student ID','School','Programme','Course','Term','Host','Placement role','Placement dates'];
  return `<div class="facts">${keep.filter(k=>d.header[k]).map(k=>`<div class="fact"><div class="k">${esc(k)}</div><div class="v">${esc(d.header[k])}</div></div>`).join('')}</div>`;
 }
 function decisionPanel(d){
