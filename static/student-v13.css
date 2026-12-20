@@ -270,3 +270,11 @@ ul.plain.tick .icon{color:var(--ok);margin-top:2px}
  .about-cols{grid-template-columns:1fr}
  .appref{grid-template-columns:1fr}
 }
+
+/* Attendance rows that fail a check, flagged as the student types. */
+.times.bad-row{border-left:3px solid var(--maroon);padding-left:10px;background:var(--maroon-tint);border-radius:var(--radius)}
+.times .row-err{flex-basis:100%;margin:4px 0 0;font-size:.84rem;color:var(--maroon-dark);font-weight:600}
+#times-summary{margin-top:6px}
+#times-summary .bad{color:var(--maroon-dark);font-weight:650;display:inline-flex;align-items:center;gap:6px}
+
+.ws-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px;margin:var(--s3) 0}

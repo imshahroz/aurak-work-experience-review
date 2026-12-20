@@ -116,6 +116,30 @@ function nextCardHtml(h,ns){
  if(ns.kind==='done')return `<div class="next done"><div><div class="eyebrow">Journey complete</div><h2>Every stage is complete</h2><p class="why">Your internship file has been closed. Completed records stay available in each stage.</p></div></div>`;
  return `<div class="next"><div><div class="eyebrow">Up to date</div><h2>No action is needed at the moment</h2><p class="why">The next stage opens once the current one is complete.</p></div></div>`;
 }
+/* What ARISE needs in order to trust a passed module: how many attempts it took, the best score,
+   how fast the passing attempt was, and a way to lift the cap with a reason on the record. */
+function moduleAudit(h,role){
+ const R=S.readiness;
+ if(!R||!['ARISE Manager','ARISE Staff'].includes(role))return '';
+ const rows=R.modules.filter(m=>m.attempts);
+ if(!rows.length)return `<section class="card"><h2>Training module attempts</h2><p class="small muted">No attempts recorded yet.</p></section>`;
+ return `<section class="card"><h2>Training module attempts</h2><ul class="reqs">${rows.map(m=>`<li class="req"><div><div class="title">${m.number}. ${esc(m.title)} ${m.passed?pill('Passed '+m.best+'/5','ok','check'):m.out_of_attempts?pill('Out of attempts','bad','alert'):pill('Best '+m.best+'/5')}</div>
+  <div class="meta"><span>${icon('clock','sm')}${plural(m.attempts_used,'attempt')} of ${m.max_attempts} used</span>${m.fastest_seconds!=null?`<span class="${m.fast_pass?'bad':''}">${icon(m.fast_pass?'alert':'check','sm')}passed in ${m.fastest_seconds}s</span>`:''}</div>
+  ${m.fast_pass?'<p class="small bad">Passed faster than the questions can be read. Worth checking before the evidence is verified.</p>':''}</div>
+  <div class="actions"><button class="btn sm" type="button" data-reset-module="${m.number}">Reset attempts</button></div></li>`).join('')}</ul>
+  <p class="small muted" style="margin-top:8px">Questions and options are served in a different order on every attempt, and ${R.max_attempts} attempts are allowed before the module locks.</p></section>`;
+}
+function bindModuleAudit(view,h,after){
+ $$('[data-reset-module]',view).forEach(b=>b.onclick=()=>{
+  const n=b.dataset.resetModule;
+  dialog('Reset module '+n+' attempts','<p class="small muted">The student gets a fresh set of attempts. The reason is recorded against the case.</p><div class="field"><label for="rs-note">Reason</label><textarea id="rs-note"></textarea></div><p class="err" id="rs-err" role="alert"></p>',
+   '<button class="btn primary" type="button" id="rs-go">Reset attempts</button>');
+  $('#rs-go').onclick=async()=>{
+   try{await api('/readiness/'+h.case.id+'/lesson/'+n+'/reset',{note:$('#rs-note').value});closeDialog();toast('Attempts reset.');if(after)await after()}
+   catch(ex){$('#rs-err').textContent=ex.message}
+  };
+ });
+}
 function asideHtml(h,role,opts={}){
  const total=h.tasks.length,done=h.tasks.filter(t=>t.state==='Approved').length;
  const dl=h.tasks.filter(t=>t.due&&t.state!=='Approved').map(t=>({t,d:dueInfo(t,h.as_of)})).filter(x=>x.d&&(x.d.overdue||x.d.soon||dayDiff(h.as_of,x.t.due)<=45)).sort((a,b)=>a.t.due.localeCompare(b.t.due)).slice(0,4);
@@ -138,7 +162,7 @@ function journeyPage(h,role,opts={}){
  const stageBody=stageSections(h,stageTasks,role)||(tasks.length?'':emptyState(sel===3?'Internship records appear after placement clearance':'Records for this stage appear once a placement is confirmed','Nothing is required from you here yet.'));
  const approvedHere=j.done[sel],totalHere=tasks.length;
  const staff=role!=='Student';
- const caseInfo=staff?`<section class="card"><h2>Case summary</h2><dl class="kv"><dt>Student</dt><dd>${esc(h.case.sid)}</dd><dt>Program</dt><dd>${esc(h.case.program)}</dd><dt>School</dt><dd>${esc(h.case.school)}</dd><dt>Course</dt><dd>${esc(h.case.course)} · ${esc(h.case.term)}</dd><dt>CGPA</dt><dd>${esc(h.case.cgpa)} · ${esc(h.case.earned_credits)} credits</dd><dt>Eligibility</dt><dd>${pill(h.eligibility.status||'Unknown',h.eligibility.status==='Not eligible'?'bad':'ok')}</dd></dl>${(h.eligibility.reasons||[]).length?`<p class="small muted" style="margin-top:8px">${esc(h.eligibility.reasons.join('; '))}</p>`:''}</section>`:'';
+ const caseInfo=staff?`<section class="card"><h2>Case summary</h2><dl class="kv"><dt>Student</dt><dd>${esc(h.case.sid)}</dd><dt>Program</dt><dd>${esc(h.case.program)}</dd><dt>School</dt><dd>${esc(h.case.school)}</dd><dt>Course</dt><dd>${esc(h.case.course)} · ${esc(h.case.term)}</dd><dt>CGPA</dt><dd>${esc(h.case.cgpa)} · ${esc(h.case.earned_credits)} credits</dd><dt>Eligibility</dt><dd>${pill(h.eligibility.status||'Unknown',h.eligibility.status==='Not eligible'?'bad':'ok')}</dd></dl>${(h.eligibility.reasons||[]).length?`<p class="small muted" style="margin-top:8px">${esc(h.eligibility.reasons.join('; '))}</p>`:''}</section>`+moduleAudit(h,role):'';
  return `${staff?'':''}<div class="stack">
  ${staff?'':nextCardHtml(h,ns)}
  <div>${stepperHtml(h,j,sel,h.case.id)}</div></div>
@@ -149,6 +173,7 @@ function journeyPage(h,role,opts={}){
  </div><aside class="stack">${caseInfo}${asideHtml(h,role)}</aside></div>`;
 }
 function bindJourney(root,h,rerender){
+ bindModuleAudit(root,h,async()=>{S.readiness=await api('/readiness/'+h.case.id).catch(()=>null);if(rerender)await rerender(false)});
  if(root._jb)root.removeEventListener('click',root._jb);
  root._jb=async ev=>{
   const b=ev.target.closest('button');if(!b)return;
@@ -185,7 +210,8 @@ async function viewTraining(view,n,params){
  const after=m.passed?`<div class="callout ok"><strong>${icon('check')} Quiz passed</strong>Your score is saved${n<5?' and the next module is unlocked':''}. Your training evidence still needs ARISE Manager verification before this requirement counts as approved.<div class="actions" style="margin-top:10px">${e?`<a class="btn primary sm" href="${recordHref(cid,0,'SKILL'+n,'training')}">${e.state==='Approved'?'View approved evidence':e.state==='Pending Verification'?'View submission':e.state==='Returned for Correction'?'Correct and resubmit evidence':'Submit evidence'}</a>`:''}${n<5?`<a class="btn sm" href="#/training/${n+1}">Next module</a>`:cert}</div></div>`:'';
  view.innerHTML=pageHead({crumbs:[{label:'Home',href:'#/'+roleHome(S.me.role)},{label:'Career Preparation',href:'#/training'},{label:'Module '+n}],title:m.title,lead:m.outcome,actions:`<span class="badge ${m.passed?'ok':''}">Module ${n} of 5</span>`})+
  `<div class="cols"><div class="stack lesson">${after}${prev}${lessonStepper(n,m,esc)}${isStudent()?practiceCard(n,esc):''}
- ${m.can_submit?`<section class="card" id="quiz-card"><h2>Knowledge check</h2><p class="muted small" style="margin-bottom:var(--s3)">Five questions, one at a time. You need at least 4 correct to pass, and you can retake it. Answers and explanations appear once you submit.</p><button class="btn primary" id="quiz-begin" type="button">${m.history.length?'Retake the check':'Start the check'}</button><form id="quiz" hidden><p class="q-prog" id="q-prog">Question 1 of ${m.questions.length}</p>${m.questions.map((q,i)=>`<fieldset class="q" ${i?'hidden':''}><legend>${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label class="opt"><input type="radio" required name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')}</fieldset>`).join('')}<p class="err" id="q-warn" role="alert"></p><p class="err" id="quiz-err" role="alert"></p><div class="q-nav"><button type="button" class="btn" id="q-back" disabled>Back</button><button type="button" class="btn primary" id="q-next">Next question ${icon('arrow-right','sm')}</button><button class="btn primary" type="submit" hidden>Submit all five answers</button></div></form></section>`:m.passed?'':`<div class="callout">Switch to the Student role to take this quiz.</div>`}</div>
+ ${m.locked?`<section class="card"><h2>Knowledge check</h2><p class="callout warn">${icon('alert')}<span>You have used all ${m.max_attempts} attempts for this module. Contact ARISE: they can review your attempts and reset them.</span></p></section>`:''}
+ ${m.can_submit?`<section class="card" id="quiz-card"><h2>Knowledge check</h2><p class="muted small" style="margin-bottom:var(--s3)">Five questions, one at a time. You need at least 4 correct to pass, and you have ${m.attempts_left} of ${m.max_attempts} attempts left. The questions come in a different order each time. Answers and explanations appear once you submit.</p><button class="btn primary" id="quiz-begin" type="button">${m.history.length?'Retake the check':'Start the check'}</button><form id="quiz" hidden><p class="q-prog" id="q-prog">Question 1 of ${m.questions.length}</p>${m.questions.map((q,i)=>`<fieldset class="q" ${i?'hidden':''}><legend>${esc(q.prompt)}</legend>${q.options.map((o,j)=>`<label class="opt"><input type="radio" required name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')}</fieldset>`).join('')}<p class="err" id="q-warn" role="alert"></p><p class="err" id="quiz-err" role="alert"></p><div class="q-nav"><button type="button" class="btn" id="q-back" disabled>Back</button><button type="button" class="btn primary" id="q-next">Next question ${icon('arrow-right','sm')}</button><button class="btn primary" type="submit" hidden>Submit all five answers</button></div></form></section>`:m.passed?'':`<div class="callout">Switch to the Student role to take this quiz.</div>`}</div>
  <aside class="stack"><section class="card"><h2>Modules</h2><ol class="timeline">${sum.modules.map(x=>`<li class="${x.passed?'ok':''}"><b>${x.number===n?esc(x.title):`<a href="#/training/${x.number}"${x.locked?' aria-disabled="true"':''}>${esc(x.title)}</a>`}</b><div class="when">${x.passed?'Passed':x.locked?'Locked':'Available'}</div></li>`).join('')}</ol></section></aside></div>`;
  bindLessonStepper(view);
  if(isStudent())bindLessonPractice(n,cid,view);
@@ -194,7 +220,7 @@ async function viewTraining(view,n,params){
   begin.onclick=()=>{$('#quiz').hidden=false;begin.hidden=true;bindQuizFlow(view)};
   $('#quiz').onsubmit=async ev=>{
    ev.preventDefault();const btn=ev.submitter;btn.disabled=true;
-   try{const fd=new FormData(ev.target),r=await api('/readiness/'+cid+'/lesson/'+n,{answers:m.questions.map((_,i)=>Number(fd.get('q'+i)))});
+   try{const fd=new FormData(ev.target),r=await api('/readiness/'+cid+'/lesson/'+n,{token:m.token,answers:m.questions.map((_,i)=>Number(fd.get('q'+i)))});
     toast(r.passed?'Passed · '+r.score+'/5. Your score is saved.':'Score '+r.score+'/5. Review the feedback and try again.',!r.passed);
     await viewTraining(view,n,params);window.scrollTo({top:0});$('#page-title')?.focus();
    }catch(ex){$('#quiz-err').textContent=ex.message;btn.disabled=false}

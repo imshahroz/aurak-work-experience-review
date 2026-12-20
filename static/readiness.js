@@ -15,7 +15,7 @@ async function openReadiness(n){
    $('begin-readiness').onclick=()=>{$('readiness-quiz').hidden=false;$('begin-readiness').hidden=true;$('readiness-quiz').querySelector('input').focus()};
    $('readiness-quiz').onsubmit=async ev=>{
     ev.preventDefault();const button=ev.submitter;button.disabled=true;
-    try{const fd=new FormData(ev.target),answers=m.questions.map((_,i)=>Number(fd.get('q'+i)));const r=await api(url+'/lesson/'+n,{answers});say(r.passed?'Passed · '+r.score+'/5':'Score '+r.score+'/5 · review the feedback and try again');await openReadiness(n)}catch(ex){error(ex.message);button.disabled=false}
+    try{const fd=new FormData(ev.target),answers=m.questions.map((_,i)=>Number(fd.get('q'+i)));const r=await api(url+'/lesson/'+n,{token:m.token,answers});say(r.passed?'Passed · '+r.score+'/5':'Score '+r.score+'/5 · review the feedback and try again');await openReadiness(n)}catch(ex){error(ex.message);button.disabled=false}
    };
   }
  }

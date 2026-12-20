@@ -79,7 +79,8 @@ async function loadCurrent(){
   S.cid=(S.me.demo&&demo2?demo2:S.me.cases[0]).id;
  }
  S.home=await loadHome(S.cid);
- S.readiness=isStudent()?await api('/readiness/'+S.cid).catch(()=>null):null;
+ // ARISE sees the attempt record too: it is the evidence behind a passed module.
+ S.readiness=(isStudent()||['ARISE Manager','ARISE Staff'].includes(S.me.role))?await api('/readiness/'+S.cid).catch(()=>null):null;
 }
 async function loadCohort(){
  S.cohort=await Promise.all(S.me.cases.map(k=>k.id===S.cid&&S.home?S.home:loadHome(k.id)));

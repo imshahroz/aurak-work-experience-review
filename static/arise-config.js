@@ -8,6 +8,7 @@ const CFG_TABS=[
  ['','Guided setup','Course, eligibility and opportunities'],
  ['cycle','Cycle calendar','Dates students see'],
  ['activities','Activity deadlines','Each preparation requirement'],
+ ['workshops','Workshop register','Who actually attended each session'],
  ['announcements','Announcements','What students read on their dashboard'],
  ['reports','Reports','Export by cycle, School and status'],
  ['partners','Partner enquiries','From the homepage form']
@@ -132,12 +133,61 @@ async function cfgPartners(view){
   (d.enquiries.length?`<ul class="reqs">${d.enquiries.map(e=>`<li class="req"><div><div class="title">${esc(e.organisation)}</div><div class="meta"><span>${icon('user','sm')}${esc(e.contact)}</span><span>${esc(e.email)}</span>${e.phone?`<span>${esc(e.phone)}</span>`:''}${e.sector?`<span>${esc(e.sector)}</span>`:''}</div>${e.roles?`<div class="meta"><span>Roles: ${esc(e.roles)}</span></div>`:''}${e.notes?`<div class="fb">${esc(e.notes)}</div>`:''}</div><div class="actions"><span class="small muted">${fmtStamp(e.created_at)}</span></div></li>`).join('')}</ul>`:emptyState('No enquiries yet','They appear here as organizations use the homepage form.'));
 }
 
+
+/* ---------- Workshop register ---------- */
+async function cfgWorkshops(view){
+ view.innerHTML=cfgHead('workshops','Workshop register','')+loading();
+ let list;
+ try{list=await api('/campus/config/cycles')}catch(ex){view.innerHTML=cfgHead('workshops','Workshop register','')+emptyState('ARISE access required',ex.message);return}
+ let pick=0;
+ const lead='Publish each session, then tick who attended. A student\'s own declaration is checked against this register, so attendance stops being self-certified. Until a session exists for a cycle, the student\'s declaration stands on its own.';
+ const load=async()=>{
+  const c=list.cycles[pick]||{};
+  const d=await api('/campus/config/workshops?term='+encodeURIComponent(c.term||'')+'&course='+encodeURIComponent(c.course||''));
+  const opts=Object.entries(d.activities).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  $('#cfg-body').innerHTML=`<section class="card"><h2>Publish a session</h2>
+   <form class="form cfg-grid" id="ws-form" onsubmit="return false">
+    <div class="field"><label for="ws-code">Workshop</label><select class="input" id="ws-code">${opts}</select></div>
+    <div class="field"><label for="ws-held">Date held</label><input class="input" id="ws-held" type="date"></div>
+    <div class="field"><label for="ws-venue">Venue</label><input class="input" id="ws-venue" type="text"></div>
+    <div class="field"><label for="ws-format">Delivery format</label><input class="input" id="ws-format" type="text" placeholder="In person, online"></div>
+    <div class="field"><label for="ws-staff">Responsible staff</label><input class="input" id="ws-staff" type="text"></div>
+   </form><p class="err" id="ws-err" role="alert"></p>
+   <div class="actions"><button class="btn primary" type="button" id="ws-save">Publish session</button></div></section>
+   <h2 class="sec-h">Sessions for ${esc(c.term||'')} · ${esc(c.course||'')}</h2>
+   ${d.sessions.length?`<div class="stack">${d.sessions.map(s=>`<details class="fold"><summary><b>${esc(s.title)}</b><span class="form-ref">${fmtDate(s.held_on)}</span>${pill(plural(s.present.length,'student')+' present',s.present.length?'ok':'')}</summary>
+    <div style="padding:var(--s4)"><p class="small muted">${[s.venue,s.format,s.staff].filter(Boolean).map(esc).join(' · ')||'No venue or staff recorded.'}</p>
+    <ul class="plain ws-list">${d.students.map(st=>`<li><label class="check"><input type="checkbox" data-session="${s.id}" value="${esc(st.student_id)}" ${s.present.includes(st.student_id)?'checked':''}><span>${esc(st.student_id)}${st.full_name?' · '+esc(st.full_name):''}</span></label></li>`).join('')||'<li class="small muted">No students in this cycle.</li>'}</ul>
+    <div class="actions"><button class="btn" type="button" data-save-reg="${s.id}">Save register</button><button class="btn sm danger" type="button" data-drop-reg="${s.id}">Remove session</button></div></div></details>`).join('')}</div>`:emptyState('No sessions published','Until a session exists, students certify their own attendance.')}`;
+  $('#ws-save').onclick=async()=>{
+   try{await api('/campus/config/workshop',{term:c.term,course:c.course,code:$('#ws-code').value,held_on:$('#ws-held').value,
+     venue:$('#ws-venue').value,format:$('#ws-format').value,staff:$('#ws-staff').value});
+    toast('Session published.');await load()}
+   catch(ex){$('#ws-err').textContent=ex.message}
+  };
+  $$('[data-save-reg]',view).forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.saveReg;
+   const present=$$('input[data-session="'+id+'"]:checked',view).map(i=>i.value);
+   try{await api('/campus/config/workshop/'+id+'/attendance',{present});toast(plural(present.length,'student')+' marked present.');await load()}
+   catch(ex){toast(ex.message,true)}
+  });
+  $$('[data-drop-reg]',view).forEach(b=>b.onclick=async()=>{
+   await api('/campus/config/workshop/'+b.dataset.dropReg+'/remove',{});toast('Session removed.');await load();
+  });
+ };
+ view.innerHTML=cfgHead('workshops','Workshop register',lead)+
+  `<div class="field" style="max-width:380px"><label for="ws-pick">Cycle</label><select class="input" id="ws-pick">${list.cycles.map((c,i)=>`<option value="${i}">${esc(c.term+' · '+c.course)}</option>`).join('')}</select></div><div id="cfg-body">${loading()}</div>`;
+ $('#ws-pick').onchange=async ev=>{pick=+ev.target.value;await load()};
+ await load();
+}
+
 /* ---------- Route ---------- */
 const wizardViewSetup=viewSetup;
 viewSetup=async function(view,rest){
  const key=(rest&&rest[0])||'';
  if(key==='cycle')return cfgCycle(view);
  if(key==='activities')return cfgActivities(view);
+ if(key==='workshops')return cfgWorkshops(view);
  if(key==='announcements')return cfgAnnouncements(view);
  if(key==='reports')return cfgReports(view);
  if(key==='partners')return cfgPartners(view);

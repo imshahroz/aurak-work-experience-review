@@ -30,6 +30,55 @@ const answersHtml=d=>`<dl class="answers">${d.fields.map(v=>`<div><dt>${esc(us(v
 
 /* ---------- Editable fields ---------- */
 /* Hours are read off the daily entries rather than typed, so the two can never disagree. */
+/* The same attendance rules the server enforces, run as the student types, so the offending row
+   is named on the spot instead of the whole sheet being rejected on submit. D holds the record,
+   which carries the placement window and the week this sheet belongs to. */
+function attendanceProblems(root,d){
+ const rows=$$('.times',root),out=[];
+ if(!rows.length||!d)return out;
+ const today=(S.asof||new Date().toISOString().slice(0,10));
+ const span=String(d.header?.['Placement dates']||'').split(/\s[\u2013\u2014-]\s/);
+ const from=(span[0]||'').trim(),to=(span[1]||'').trim();
+ const week=/^WEEK(\d)$/.exec(d.code||'');
+ const seen={};
+ rows.forEach((r,i)=>{
+  const g=k=>($('[data-col="'+k+'"]',r)?.value||'').trim();
+  const day=g('date'),a=g('in'),b=g('out'),br=g('break');
+  const say=m=>out.push({row:r,n:i+1,day,text:m});
+  if(!day&&!a&&!b)return;                       // an untouched row is not an error yet
+  if(!day)return say('enter the date');
+  if(!a||!b)return say('enter a start and a finish time');
+  if(day>today)return say('this date is in the future');
+  if(seen[day])return say('already entered on row '+seen[day]);
+  if(from&&day<from)return say('before the placement started on '+fmtDate(from));
+  if(to&&day>to)return say('after the placement ended on '+fmtDate(to));
+  const mins=+br||0;
+  if(mins<0)return say('the break cannot be negative');
+  const [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);
+  let net=(bh*60+bm)-(ah*60+am);if(net<0)net+=1440;
+  net-=mins;
+  if(net<=0)return say('the finish time and break leave no worked time');
+  if(week&&from){
+   const n=Math.floor((Date.parse(day)-Date.parse(from))/86400000/7)+1;
+   if(n!==+week[1])return say('this day falls in week '+n+', not week '+week[1]);
+  }
+  seen[day]=i+1;
+ });
+ return out;
+}
+function markAttendance(root,d){
+ const problems=attendanceProblems(root,d);
+ $$('.times',root).forEach(r=>{r.classList.remove('bad-row');$('.row-err',r)?.remove()});
+ problems.forEach(p=>{
+  p.row.classList.add('bad-row');
+  p.row.insertAdjacentHTML('beforeend','<p class="row-err">'+esc('Row '+p.n+': '+p.text+'.')+'</p>');
+ });
+ const box=$('#times-summary',root);
+ if(box)box.innerHTML=problems.length
+  ? '<span class="bad">'+icon('alert','sm')+plural(problems.length,'row')+' to fix before you can submit.</span>'
+  : '';
+ return problems;
+}
 function autoHours(root){
  const rows=$$('.times',root);if(!rows.length)return;
  let mins=0;
@@ -85,7 +134,7 @@ function oneField(d,v,i){
      always matches the record the university holds. */
   if((d.locked||[]).includes(v.label))
    return `<div class="field locked"><label for="${id}">${esc(us(v.label))}</label><input id="${id}" class="input derived" type="text" value="${esc(val)}" readonly aria-readonly="true"><span class="derived-note">${icon('lock','sm')}from your AURAK student record, so you cannot change it here</span></div>`;
-  if(v.kind==='timesheet')return `<div class="field"><span class="lab">Daily entries${opt}</span><div id="times" class="stack tight">${(val?.length?val:[{}]).map(timesRow).join('')}</div><div><button type="button" class="btn sm" data-add>Add a day</button></div></div>`;
+  if(v.kind==='timesheet')return `<div class="field"><span class="lab">Daily entries${opt}</span><div id="times" class="stack tight">${(val?.length?val:[{}]).map(timesRow).join('')}</div><div><button type="button" class="btn sm" data-add>Add a day</button></div><p id="times-summary" class="small" role="status" aria-live="polite"></p></div>`;
   if(v.kind==='check')return `<div class="field"><label class="check"><input id="${id}" type="checkbox" ${val?'checked':''}><span>${esc(us(v.label))}${opt}</span></label></div>`;
   let input;
   if(v.kind==='select')input=`<select id="${id}"><option value="">Choose…</option>${v.options.map(o=>`<option value="${esc(o)}" ${val===o?'selected':''}>${esc(us(o))}</option>`).join('')}</select>`;
@@ -109,7 +158,10 @@ function collectBody(root,d){
 const fileUrl=(d,f,inline)=>recPath(d)+'/file/'+f.id+(inline?'?inline=1':'');
 function uploadSlots(d){
  const need=[...d.uploads];
- const slots=[...need.map(l=>({label:l,required:true})),...(d.code==='FORM1'?[{label:'Visa',required:false,note:'Only if a visa applies to you'}]:[]),{label:'Supporting document',required:false}];
+ const slots=[...need.map(l=>({label:l,required:true})),
+  ...(d.extra||[]).map(l=>({label:l,required:false})),
+  ...(d.code==='FORM1'?[{label:'Visa',required:false,note:'Only if a visa applies to you'}]:[]),
+  {label:'Supporting document',required:false}];
  return slots.map(s=>{
   const have=d.files.find(f=>f.label===s.label);
   return `<div class="upload ${have?'have':''}"><div class="row"><div><b>${esc(s.label)}</b> ${s.required?'<span class="badge bad">Required</span>':'<span class="badge">Optional</span>'}${s.note?`<div class="hint small muted">${esc(s.note)}</div>`:''}</div>${have?`<span class="badge ok">${icon('check','sm')}Uploaded</span>`:''}</div>${have?`<div class="small"><a href="${fileUrl(d,have)}">${esc(have.name)}</a> · choose a new file to replace it</div>`:''}<input type="file" data-file="${esc(s.label)}" accept=".pdf,.docx,.png,.jpg,.jpeg" aria-label="${have?'Replace ':'Upload '}${esc(s.label)}"></div>`;
@@ -208,8 +260,8 @@ const returned=d=>d.state==='Returned for Correction';
 function bindRecord(root,d,ctx){
  const err=t=>{const e=$('#rec-err',root);if(e){e.textContent=t;e.scrollIntoView({block:'center',behavior:'smooth'})}else toast(t,true)};
  let busy=false;
- root.addEventListener('input',ev=>{if(ev.target.closest('.times'))autoHours(root)});
- autoHours(root);
+ root.addEventListener('input',ev=>{if(ev.target.closest('.times')){autoHours(root);markAttendance(root,d)}});
+ autoHours(root);markAttendance(root,d);
  root.addEventListener('change',async ev=>{
   const input=ev.target;if(!input.dataset?.file||!input.files[0]||busy)return;
   try{busy=true;
@@ -224,8 +276,8 @@ function bindRecord(root,d,ctx){
   const b=ev.target.closest('button');if(!b||busy)return;
   const q=b.dataset;
   try{
-   if('add'in q){$('#times',root).insertAdjacentHTML('beforeend',timesRow());autoHours(root);return}
-   if('del'in q){b.closest('.times').remove();autoHours(root);return}
+   if('add'in q){$('#times',root).insertAdjacentHTML('beforeend',timesRow());autoHours(root);markAttendance(root,d);return}
+   if('del'in q){b.closest('.times').remove();autoHours(root);markAttendance(root,d);return}
    if('actAs'in q){busy=true;await setRole(q.actAs);ctx.rolechanged&&ctx.rolechanged();return}
    if('plan'in q){busy=true;await api('/campus/'+d.cid+'/plan/'+d.code,{details:$('#plan',root).value,due:$('#due',root).value,makeup:$('#makeup',root).value});toast('Schedule published for this course and term.');await ctx.reload({keepScroll:true});return}
    if('quiz'in q){busy=true;const y=await api('/campus/'+d.cid+'/quiz/'+q.quiz,{option:Number($('#q'+q.quiz,root).value)});$('#answer'+q.quiz,root).textContent=y.message;return}
