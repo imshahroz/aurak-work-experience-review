@@ -140,7 +140,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('[data-rout
         sel = dict(m=m, sid=a.get('sid', ''), stage=a.get('stage', ''), tab=a.get('tab', ''))
         return html.Main([
             html.Div([
-                html.Label(['Search', dcc.Input(id='search', type='search', value=a.get('q', ''), placeholder='Student ID, programme or course', debounce=True)], className='grow'),
+                html.Label(['Search', dcc.Input(id='search', type='search', value=a.get('q', ''), placeholder='Student ID, program or course', debounce=True)], className='grow'),
                 html.Div([html.Span('Term', className='lab'), dcc.RadioItems(id='term', options=[{'label': 'All terms', 'value': ''}] + [{'label': v, 'value': v} for v in terms], value=a.get('term', ''), inline=True, className='seg')], role='group', **{'aria-label': 'Term'}),
                 html.Button('Refresh', id='refresh', n_clicks=0, className='btn')], className='filters'),
             html.Div([html.Button([html.Span(v, className='k'), html.Strong(id='count-' + k, className='v'), html.Small(NOTES[i], className='n'), html.Span(id='chip-' + k, className='chip')],

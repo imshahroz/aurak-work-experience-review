@@ -1,11 +1,10 @@
 {
-  "version": "1.18.0",
-  "release_date": "2026-12-09",
-  "name": "Prelaunch: homepage, My Dashboard and configured cycles",
+  "version": "1.18.1",
+  "release_date": "2026-12-21",
+  "name": "Prelaunch: American English across the portal",
   "notes": [
-    "Homepage rebuilt to the approved design: one student sign-in, staff access secondary, Become an AURAK Partner enquiry, agreed footer",
-    "My Dashboard added and separated from My Internship Journey, with announcements and a notification bell",
-    "Cycle dates, activity deadlines, announcements and report export moved into Program Configuration",
-    "Eligibility application autofills verified student data as read-only and carries a unique application ID"
+    "American English throughout the student and ARISE pages (organization, program, personalized)",
+    "Field labels and stored option values keep their original spelling as storage keys; the spelling is corrected where the text is drawn, so saved answers still open",
+    "test_prelaunch.py now checks American English on every page and that stored keys are unchanged"
   ]
 }

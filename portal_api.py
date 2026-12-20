@@ -216,7 +216,7 @@ def install(core, identity, case, err, D, MG, ST, STAFF='ARISE Staff'):
   contact = str(x.get('contact', '')).strip()
   email = str(x.get('email', '')).strip()
   if not org or not contact:
-   err(422, 'Give your organisation name and a contact person.')
+   err(422, 'Give your organization name and a contact person.')
   if '@' not in email or ' ' in email:
    err(422, 'Enter an email address we can reply to.')
   with db() as c:
