@@ -1,10 +1,12 @@
 {
-  "version": "1.18.1",
+  "version": "1.19.0",
   "release_date": "2026-12-21",
-  "name": "Prelaunch: American English across the portal",
+  "name": "Validation: quiz integrity, attendance, workshop register, weekly uploads",
   "notes": [
-    "American English throughout the student and ARISE pages (organization, program, personalized)",
-    "Field labels and stored option values keep their original spelling as storage keys; the spelling is corrected where the text is drawn, so saved answers still open",
-    "test_prelaunch.py now checks American English on every page and that stored keys are unchanged"
+    "Module quizzes: attempts capped at 3, questions and options reordered every attempt, attempt duration recorded, ARISE can reset with a reason",
+    "Attendance: every rule now names the row and the reason, and the same checks run inline as the student types",
+    "Workshop attendance register published by ARISE; a student's declaration is checked against it",
+    "Weekly reports, the logbook and the attendance sheet accept a signed copy as an attachment",
+    "American English across the portal (carried from 1.18.1)"
   ]
 }

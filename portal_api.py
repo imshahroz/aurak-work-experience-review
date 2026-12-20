@@ -38,7 +38,47 @@ CREATE TABLE IF NOT EXISTS partner_enquiry(
  sector TEXT,roles TEXT,notes TEXT,routed_to TEXT,created_at TEXT);
 CREATE TABLE IF NOT EXISTS student_directory(
  student_id TEXT PRIMARY KEY,full_name TEXT,source TEXT);
+CREATE TABLE IF NOT EXISTS workshop_session(
+ id INTEGER PRIMARY KEY,term TEXT,course TEXT,code TEXT,held_on TEXT,
+ venue TEXT,format TEXT,staff TEXT,created_at TEXT,created_by TEXT);
+CREATE TABLE IF NOT EXISTS workshop_attendance(
+ session_id INTEGER,student_id TEXT,marked_at TEXT,marked_by TEXT,
+ PRIMARY KEY(session_id,student_id));
 """
+
+# The activities whose attendance ARISE records on a register. A student's declaration is checked
+# against it, so attendance stops being self-certified the moment a register exists for the cycle.
+REGISTERED = {'WE101': 'Work Experience 101', 'ORIENTATION': 'Work Experience Orientation'}
+
+
+def register_check(c, term, course, code, sid, declared):
+ """Is this student on the register for the day they say they attended?
+
+ Returns (ok, message). With no session published for the cycle the register is not in use yet, so
+ the student's own declaration stands and the record says so rather than inventing a pass.
+ """
+ if code not in REGISTERED:
+  return True, ''
+ try:
+  c.execute('SELECT 1 FROM workshop_session LIMIT 1')
+ except Exception:
+  return True, ''
+ sessions = c.execute('SELECT * FROM workshop_session WHERE term=? AND course=? AND code=?',
+                      (term, course, code)).fetchall()
+ if not sessions:
+  return True, ''
+ marked = {r['session_id'] for r in c.execute(
+  'SELECT session_id FROM workshop_attendance WHERE student_id=?', (sid,))}
+ present = [s for s in sessions if s['id'] in marked]
+ if not present:
+  days = ', '.join(sorted({s['held_on'] for s in sessions if s['held_on']}))
+  return False, ('ARISE has not recorded you as attending ' + REGISTERED[code] + '. Sessions on the '
+                 'register: ' + (days or 'none dated') + '. Ask ARISE to check the register, or '
+                 'submit an approved make-up instead.')
+ if declared and declared not in {s['held_on'] for s in present}:
+  return False, ('The date you entered does not match the session you attended. The register has '
+                 'you at ' + ', '.join(sorted({s['held_on'] for s in present if s['held_on']})) + '.')
+ return True, ''
 
 # Clearly identified synthetic names. The live portal reads these from the student information
 # system; see PRELAUNCH_CHECKLIST.md for the integration point.
@@ -238,6 +278,66 @@ def install(core, identity, case, err, D, MG, ST, STAFF='ARISE Staff'):
    c.executescript(DDL)
    return {'enquiries': [dict(r) for r in c.execute(
     'SELECT * FROM partner_enquiry ORDER BY id DESC')], 'routed_to': PARTNER_CONTACT}
+
+ # ---------------- Workshop register ----------------
+ @app.get('/campus/config/workshops')
+ def workshops(req: Request, term: str = '', course: str = ''):
+  arise(req)
+  with db() as c:
+   rows = [dict(r) for r in c.execute(
+    'SELECT * FROM workshop_session WHERE term=? AND course=? ORDER BY code,held_on', (term, course))]
+   marks = {}
+   for r in c.execute('SELECT session_id,student_id FROM workshop_attendance'):
+    marks.setdefault(r['session_id'], []).append(r['student_id'])
+   names = {r['student_id']: r['full_name'] for r in c.execute('SELECT * FROM student_directory')}
+   for r in rows:
+    r['present'] = sorted(marks.get(r['id'], []))
+    r['title'] = REGISTERED.get(r['code'], r['code'])
+   students = [dict(student_id=r['student_id'], full_name=names.get(r['student_id'], ''))
+               for r in c.execute('SELECT student_id FROM students WHERE term=? AND course_code=?'
+                                  ' ORDER BY student_id', (term, course))]
+   return {'sessions': rows, 'students': students, 'activities': REGISTERED}
+
+ @app.post('/campus/config/workshop')
+ def save_workshop(x: dict, req: Request):
+  who = arise(req)
+  term, course, code = (str(x.get(k, '')).strip() for k in ('term', 'course', 'code'))
+  if code not in REGISTERED:
+   err(400, 'Choose a workshop.')
+  held = str(x.get('held_on', '') or '').strip()
+  if not isodate(held) or not held:
+   err(400, 'Give the date the session was held.')
+  with db() as c:
+   c.executescript(DDL)
+   sid = c.execute('INSERT INTO workshop_session(term,course,code,held_on,venue,format,staff,'
+                   'created_at,created_by) VALUES(?,?,?,?,?,?,?,?,?)',
+                   (term, course, code, held, str(x.get('venue', ''))[:160],
+                    str(x.get('format', ''))[:80], str(x.get('staff', ''))[:160],
+                    core.now(), who[1])).lastrowid
+   core.audit(c, 'workshop session', code + ' ' + held, 'Session published', who[1])
+  return {'ok': True, 'id': sid}
+
+ @app.post('/campus/config/workshop/{sid}/attendance')
+ def mark_attendance(sid: int, x: dict, req: Request):
+  who = arise(req)
+  present = [str(s) for s in (x.get('present') or [])][:500]
+  with db() as c:
+   if not c.execute('SELECT 1 FROM workshop_session WHERE id=?', (sid,)).fetchone():
+    err(404, 'Session not found.')
+   c.execute('DELETE FROM workshop_attendance WHERE session_id=?', (sid,))
+   for s in present:
+    c.execute('INSERT OR REPLACE INTO workshop_attendance VALUES(?,?,?,?)', (sid, s, core.now(), who[1]))
+   core.audit(c, 'workshop register', str(sid), str(len(present)) + ' marked present', who[1])
+  return {'ok': True, 'present': present}
+
+ @app.post('/campus/config/workshop/{sid}/remove')
+ def remove_workshop(sid: int, req: Request):
+  who = arise(req)
+  with db() as c:
+   c.execute('DELETE FROM workshop_attendance WHERE session_id=?', (sid,))
+   c.execute('DELETE FROM workshop_session WHERE id=?', (sid,))
+   core.audit(c, 'workshop session', str(sid), 'Removed', who[1])
+  return {'ok': True}
 
  # ---------------- Reporting ----------------
  COLUMNS = ['application_id', 'student_id', 'full_name', 'cycle', 'school', 'programme', 'course',

@@ -246,7 +246,7 @@ def install(core):
   if not valid.get(ext):err(400,'Use a PDF, DOCX, PNG or JPEG matching its file type.')
   with db() as c:
    c.execute('BEGIN IMMEDIATE');who,k,p,d,r=scope(c,req,cid,pid,code);editable(who,d,r)
-   if label not in [*d['uploads'],'Visa','Supporting document']:err(400,'Unknown attachment type.')
+   if label not in [*d['uploads'],*d.get('extra',[]),'Visa','Supporting document']:err(400,'Unknown attachment type.')
    c.execute('DELETE FROM campus_file WHERE (cid,pid,code,label)=(?,?,?,?)',(cid,pid,code,label))
    c.execute('INSERT INTO campus_file(cid,pid,code,label,name,mime,data,hash) VALUES(?,?,?,?,?,?,?,?)',(cid,pid,code,label,re.split(r'[/\\]',file.filename)[-1][:150],'application/octet-stream',raw,hashlib.sha256(raw).hexdigest()))
    r.update(state='Draft',rev=r['rev']+1);write(c,k,pid,code,r);log(c,k,pid,code,r['rev'],who,'Attachment saved',label);return result(r)
@@ -279,6 +279,11 @@ def install(core):
   code=d['code'];pid=p.get('placement_id',0);need=list(d['uploads'])
   if code in readiness.CODES and not c.execute('SELECT 1 FROM readiness_attempt WHERE cid=? AND module=? AND score>=4',(k['id'],int(code[-1]))).fetchone():
    err(422,'Pass the module quiz before submitting preparation evidence.')
+  # Workshop attendance is checked against the register ARISE publishes, so a student cannot pass
+  # the requirement on their own say-so once a session exists for their cycle.
+  if code in portal_api.REGISTERED and b.get('Attendance route')!='Approved make-up':
+   okay,why=portal_api.register_check(c,k['term'],k['course'],code,k['sid'],str(b.get('Session attended','') or '').strip())
+   if not okay:err(422,why)
   if code=='FORM1':
    if b.get('Visa applicable?')=='Yes':need.append('Visa')
    if b.get('Confidential adjustment requested?')=='Yes' and not b.get('Confidential adjustment details','').strip():err(422,'Describe the adjustment privately for your school.')
@@ -289,14 +294,33 @@ def install(core):
    err(409,'Save as draft until all eight weekly reports are confirmed; then reconcile the final attendance sheet.')
   if code=='HOURS' or code.startswith('WEEK'):
    if not isinstance(b.get('Daily entries'),list):err(422,'Enter daily attendance rows.')
-   seen=set()
-   for row in b['Daily entries']:
+   # Each row is checked on its own so the message names the day and the reason, rather than
+   # asking the student to hunt through the sheet for whatever was wrong.
+   seen={};problems=[]
+   for n,row in enumerate(b['Daily entries'],1):
+    where='Row '+str(n)
     try:
-     day=date.fromisoformat(row['date']).isoformat();start=datetime.strptime(row['in'],'%H:%M');end=datetime.strptime(row['out'],'%H:%M');mins=int(row['break']);net=(end-start).total_seconds()/60-mins
-     if day>core.today().isoformat() or day in seen or not(0<net<=1440) or mins<0 or (p['start_date'] and day<p['start_date']) or (p['end_date'] and day>p['end_date']):raise ValueError
-     if code.startswith('WEEK') and p['start_date'] and (date.fromisoformat(day)-date.fromisoformat(p['start_date'])).days//7+1!=int(code[4:]):raise ValueError
-     seen.add(day)
-    except (TypeError,KeyError,ValueError):err(422,'Check attendance dates, duplicates, times and breaks against this placement.')
+     day=date.fromisoformat(row['date']).isoformat()
+    except (TypeError,KeyError,ValueError):
+     problems.append(where+': enter a valid date.');continue
+    where='Row '+str(n)+' ('+day+')'
+    try:
+     start=datetime.strptime(row['in'],'%H:%M');end=datetime.strptime(row['out'],'%H:%M');mins=int(row['break'])
+    except (TypeError,KeyError,ValueError):
+     problems.append(where+': enter a start time, a finish time and the break in minutes.');continue
+    net=(end-start).total_seconds()/60-mins
+    if day>core.today().isoformat():problems.append(where+': this date is in the future.')
+    elif day in seen:problems.append(where+': this date is already entered on row '+str(seen[day])+'.')
+    elif p['start_date'] and day<p['start_date']:problems.append(where+': before the placement started on '+p['start_date']+'.')
+    elif p['end_date'] and day>p['end_date']:problems.append(where+': after the placement ended on '+p['end_date']+'.')
+    elif mins<0:problems.append(where+': the break cannot be negative.')
+    elif net<=0:problems.append(where+': the finish time and break leave no worked time.')
+    elif net>1440:problems.append(where+': more hours than there are in a day.')
+    elif code.startswith('WEEK') and p['start_date'] and (date.fromisoformat(day)-date.fromisoformat(p['start_date'])).days//7+1!=int(code[4:]):
+     wk=(date.fromisoformat(day)-date.fromisoformat(p['start_date'])).days//7+1
+     problems.append(where+': this day falls in week '+str(wk)+', not week '+code[4:]+'.')
+    else:seen[day]=n
+   if problems:err(422,'; '.join(problems[:6])+('' if len(problems)<=6 else '; and '+str(len(problems)-6)+' more'))
    if code=='HOURS':
     signed={row['work_date']:row for row in c.execute('SELECT * FROM attendance WHERE placement_id=? AND verified_hours IS NOT NULL',(pid,))}
     for day,row in signed.items():

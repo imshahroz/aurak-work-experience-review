@@ -27,8 +27,10 @@ def rubric(key,start,end,opts):
  lines=REF[key].splitlines(); lines=lines[next(i for i,l in enumerate(lines) if start in l)+1:]
  if end:lines=lines[:next(i for i,l in enumerate(lines) if end in l)]
  return [choice(l.split(' |')[0].strip(),*opts) for l in lines if ' |' in l and not any(t in l for t in ['Criteria |','Category/','Evaluation Area |','Area |','Outcome |','Satisfaction |']) and not l.split('|')[0].strip().endswith(':')]
-def form(code,title,stage,owner,review,detail,cols,uploads=(),source=None):
- D[code]=dict(code=code,title=title,stage=stage,owner=owner,review=review,detail=detail,fields=cols,uploads=list(uploads),source=source or code)
+def form(code,title,stage,owner,review,detail,cols,uploads=(),source=None,extra=()):
+ # uploads are required before submission; extra are named optional slots, so a student can attach
+ # the signed or scanned version of a record without it blocking the submit.
+ D[code]=dict(code=code,title=title,stage=stage,owner=owner,review=review,detail=detail,fields=cols,uploads=list(uploads),extra=list(extra),source=source or code)
 form('FORM1','Form 1 · Confirmation of Eligibility Application','01 · Preparation',ST,[AC,CO,MG],'Complete the application and attach the documents. Your school and ARISE review it.',[line('Full name'),line('Nationality'),choice('Gender','Female','Male','Prefer not to say'),line('Mobile number'),line('AURAK email'),line('Concentration'),choice('Semester','Fall','Spring','Summer'),choice('Course',*COURSES),f('Preferred sites and contact details (or matching request)'),choice('Placement route','Student or personal contacts','School referral','ARISE opportunities')]+fields('Learning objective 1|Learning objective 2|Learning objective 3')+[choice('Visa applicable?','Yes','No'),choice('Confidential adjustment requested?','Yes','No'),f('Confidential adjustment details','text',optional=True)],['Current CV','Unofficial transcript','Passport','Emirates ID (both sides)','Passport photograph'])
 for code,title,detail,cols in [
  ('WE101','Work Experience 101','Pre-placement requirements, employer research and résumé writing.',[choice('Attendance route','Scheduled workshop','Approved make-up'),f('Session attended','date'),check('I attended this session')]),
@@ -64,6 +66,11 @@ D['FORM1']['review']=[AD,CO,MG]
 D['F2']['review']=[HR,AU]
 
 for week in range(1,9):D['WEEK'+str(week)]['fields'].append(f('Daily entries','timesheet'))
+# Named optional attachments. A weekly report, the logbook and the attendance sheet are often signed
+# or stamped on paper at the Training Entity, so the student can attach that copy alongside the form.
+for week in range(1,9):D['WEEK'+str(week)]['extra']=['Weekly report, signed copy']
+D['LOG']['extra']=['Logbook, signed copy']
+D['HOURS']['extra']=['Attendance sheet, signed copy']
 D['CLOSE']['fields'] += [f('Grade posting confirmation in EUMS or authorized interim reference')]
 
 D['F3']['fields'].append(check('Material safety findings are resolved and the verifier and closure evidence are recorded'))
