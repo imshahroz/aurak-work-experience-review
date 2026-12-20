@@ -30,7 +30,7 @@ function requirementRow(h,t,role){
  const due=dueInfo(t,h.as_of),lines=t.state==='Approved'?[]:reqLines(t);
  const purpose=(S.reqs[t.code]||{}).detail||'';
  return `<li class="req ${t.state==='Returned for Correction'?'returned':''}"><div><div class="title">${docTitle(t)} ${badge(t.state,t.blocked)}${due?pill(due.text,due.cls,due.overdue?'alert':'calendar'):t.due?'':pill('Published plan')}</div>
- ${purpose?`<p class="req-purpose">${esc(purpose)}</p>`:''}
+ ${purpose?`<p class="req-purpose">${esc(us(purpose))}</p>`:''}
  <div class="meta">${leadBy(t,role)}${t.blocked&&t.state!=='Approved'?`<span>${icon('lock','sm')}${esc(relabelText(t.blocked))}</span>`:''}${lines.map(l=>`<span>${icon(l.ic,'sm')}${esc(l.text)}</span>`).join('')}</div>
  ${t.feedback?`<div class="fb"><b>Feedback from ${esc(t.feedback.by)}</b>${esc(t.feedback.notes)}</div>`:''}</div>
  <div class="actions">${t.blocked&&t.state!=='Approved'?'':actionFor(h,t,role)}</div></li>`;
@@ -138,7 +138,7 @@ function journeyPage(h,role,opts={}){
  const stageBody=stageSections(h,stageTasks,role)||(tasks.length?'':emptyState(sel===3?'Internship records appear after placement clearance':'Records for this stage appear once a placement is confirmed','Nothing is required from you here yet.'));
  const approvedHere=j.done[sel],totalHere=tasks.length;
  const staff=role!=='Student';
- const caseInfo=staff?`<section class="card"><h2>Case summary</h2><dl class="kv"><dt>Student</dt><dd>${esc(h.case.sid)}</dd><dt>Programme</dt><dd>${esc(h.case.program)}</dd><dt>School</dt><dd>${esc(h.case.school)}</dd><dt>Course</dt><dd>${esc(h.case.course)} · ${esc(h.case.term)}</dd><dt>CGPA</dt><dd>${esc(h.case.cgpa)} · ${esc(h.case.earned_credits)} credits</dd><dt>Eligibility</dt><dd>${pill(h.eligibility.status||'Unknown',h.eligibility.status==='Not eligible'?'bad':'ok')}</dd></dl>${(h.eligibility.reasons||[]).length?`<p class="small muted" style="margin-top:8px">${esc(h.eligibility.reasons.join('; '))}</p>`:''}</section>`:'';
+ const caseInfo=staff?`<section class="card"><h2>Case summary</h2><dl class="kv"><dt>Student</dt><dd>${esc(h.case.sid)}</dd><dt>Program</dt><dd>${esc(h.case.program)}</dd><dt>School</dt><dd>${esc(h.case.school)}</dd><dt>Course</dt><dd>${esc(h.case.course)} · ${esc(h.case.term)}</dd><dt>CGPA</dt><dd>${esc(h.case.cgpa)} · ${esc(h.case.earned_credits)} credits</dd><dt>Eligibility</dt><dd>${pill(h.eligibility.status||'Unknown',h.eligibility.status==='Not eligible'?'bad':'ok')}</dd></dl>${(h.eligibility.reasons||[]).length?`<p class="small muted" style="margin-top:8px">${esc(h.eligibility.reasons.join('; '))}</p>`:''}</section>`:'';
  return `${staff?'':''}<div class="stack">
  ${staff?'':nextCardHtml(h,ns)}
  <div>${stepperHtml(h,j,sel,h.case.id)}</div></div>

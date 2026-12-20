@@ -60,6 +60,36 @@ function relabelText(s){
    at render time. This only catches older wording that may still sit in stored free text. */
 const TERMS={
  map:[[/\bHost organisation\b/g,'Training Entity'],[/\bhost organisation\b/g,'Training Entity']],
- text(s){let o=String(s||'');this.map.forEach(([re,to])=>{o=o.replace(re,to)});return o}
+ text(s){let o=String(s||'');this.map.forEach(([re,to])=>{o=o.replace(re,to)});return us(o)}
 };
 const term=s=>TERMS.text(s);
+
+/* ---------- American English at display time ----------
+   AURAK writes in American English. A handful of field labels and stored option values were
+   written with British spellings, and those strings are storage keys: renaming them in the source
+   would orphan every answer already saved against them. So the spelling is corrected where the
+   text is drawn, and the stored key keeps its original form. New text is written American from
+   the start, so this list should not need to grow. */
+const US_WORDS={
+ organisation:'organization',organisations:'organizations',organise:'organize',
+ organised:'organized',organising:'organizing',programme:'program',programmes:'programs',
+ personalise:'personalize',personalised:'personalized',specialise:'specialize',
+ specialised:'specialized',licence:'license',licences:'licenses',practise:'practice',
+ practised:'practiced',practising:'practicing',fulfil:'fulfill',fulfilment:'fulfillment',
+ enrol:'enroll',enrolment:'enrollment',analyse:'analyze',analysed:'analyzed',
+ analysing:'analyzing',recognise:'recognize',recognised:'recognized',authorise:'authorize',
+ authorised:'authorized',behaviour:'behavior',favour:'favor',labour:'labor',centre:'center',
+ judgement:'judgment',skilful:'skillful',cancelled:'canceled',travelled:'traveled',
+ modelling:'modeling',prioritise:'prioritize',prioritised:'prioritized',summarise:'summarize',
+ utilise:'utilize',apologise:'apologize',defence:'defense',offence:'offense'
+};
+const US_RE=new RegExp('\\b('+Object.keys(US_WORDS).join('|')+')\\b','gi');
+/* Keeps the original capitalisation: Programme becomes Program, PROGRAMME becomes PROGRAM. */
+function us(s){
+ return String(s==null?'':s).replace(US_RE,m=>{
+  const w=US_WORDS[m.toLowerCase()];
+  if(m===m.toUpperCase())return w.toUpperCase();
+  if(m[0]===m[0].toUpperCase())return w[0].toUpperCase()+w.slice(1);
+  return w;
+ });
+}

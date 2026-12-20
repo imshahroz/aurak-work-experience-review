@@ -106,7 +106,7 @@ async function viewDashboard(view,params){
    <section class="card"><div class="card-head"><div><h2>Upcoming requirements</h2>${overdue?`<p class="small bad">${plural(overdue,'requirement')} overdue</p>`:''}</div><a class="btn sm" href="#/journey">View my internship journey ${icon('arrow-right','sm')}</a></div>
    ${reqs.length?`<ul class="dash-reqs">${reqs.map(reqRow).join('')}</ul>`:emptyState('Nothing is waiting on you','Anything in review sits with a reviewer. You will see their decision here.')}</section>
    <section class="card"><h2>Updates and announcements</h2>
-    <h3 class="dash-sub">Personalised updates</h3>
+    <h3 class="dash-sub">Personalized updates</h3>
     ${S.notify.filter(x=>x.kind!=='news').length?`<ul class="notify">${S.notify.filter(x=>x.kind!=='news').slice(0,5).map(x=>`<li class="${x.cls||''}"><span class="n-ic">${icon(x.ic,'sm')}</span><div><b>${esc(x.title)}</b>${x.text?`<p class="small">${esc(x.text)}</p>`:''}</div><a class="btn sm" href="${x.href}">Open</a></li>`).join('')}</ul>`:'<p class="small muted">No decisions, deadlines or missing documents need your attention.</p>'}
     <h3 class="dash-sub">ARISE announcements</h3>
     ${anns.length?`<ul class="notify">${anns.map(a=>`<li><span class="n-ic">${icon('info','sm')}</span><div><b>${esc(a.title)}</b><p class="small">${esc(a.body)}</p>${a.ends?`<p class="small muted">Until ${fmtDate(a.ends)}</p>`:''}</div></li>`).join('')}</ul>`:'<p class="small muted">No new announcements.</p>'}
@@ -156,8 +156,8 @@ async function viewOpportunities(view){
  const draw=()=>{
   view.innerHTML=pageHead({title:'Find an Internship',lead:'Approved opportunities for your course and term, your applications, and your own proposed host.'})+
   `<div class="cols"><div class="stack">${placementCard(h,j,'Student')}
-   <section class="card"><h2>Propose your own host</h2><p class="small muted" style="margin-bottom:var(--s3)">Already have an organisation in mind? Give ARISE the details and the written acceptance reference. The same School suitability, site safety and agreement checks apply.</p>
-   <form class="form" id="own" onsubmit="return false">${[['company','Organisation'],['role','Proposed role'],['duties','Duties'],['reference','Written host acceptance reference']].map(([k,l])=>`<div class="field"><label for="s-${k}">${l}</label><input class="input" id="s-${k}" type="text"></div>`).join('')}<p class="err" id="own-err" role="alert"></p><div><button class="btn primary" type="submit">Submit to ARISE</button></div></form></section>
+   <section class="card"><h2>Propose your own host</h2><p class="small muted" style="margin-bottom:var(--s3)">Already have an organization in mind? Give ARISE the details and the written acceptance reference. The same School suitability, site safety and agreement checks apply.</p>
+   <form class="form" id="own" onsubmit="return false">${[['company','Organization'],['role','Proposed role'],['duties','Duties'],['reference','Written host acceptance reference']].map(([k,l])=>`<div class="field"><label for="s-${k}">${l}</label><input class="input" id="s-${k}" type="text"></div>`).join('')}<p class="err" id="own-err" role="alert"></p><div><button class="btn primary" type="submit">Submit to ARISE</button></div></form></section>
   </div><aside class="stack"><section class="card flat"><h2>Before you apply</h2><p class="small muted">Your Confirmation of Eligibility Application must be approved and your academic eligibility confirmed before you can apply for an opportunity.</p><p style="margin-top:8px"><a class="btn sm" href="#/journey">Open my journey</a></p></section></aside></div>`;
   $('#own').addEventListener('submit',async ev=>{
    ev.preventDefault();

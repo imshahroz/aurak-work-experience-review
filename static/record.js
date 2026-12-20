@@ -22,9 +22,11 @@ function answerValue(v,val){
  }
  if(val===true)return 'Confirmed';
  if(v.kind==='date'&&val)return fmtDate(val);
- return val?esc(val):'<span class="muted">Not provided</span>';
+ /* A value chosen from a list is portal wording, so its spelling is corrected on display; free
+    text the student typed is shown exactly as written. */
+ return val?esc(v.options?us(val):val):'<span class="muted">Not provided</span>';
 }
-const answersHtml=d=>`<dl class="answers">${d.fields.map(v=>`<div><dt>${esc(v.label)}</dt><dd>${answerValue(v,d.body[v.label])}</dd></div>`).join('')}</dl>`;
+const answersHtml=d=>`<dl class="answers">${d.fields.map(v=>`<div><dt>${esc(us(v.label))}</dt><dd>${answerValue(v,d.body[v.label])}</dd></div>`).join('')}</dl>`;
 
 /* ---------- Editable fields ---------- */
 /* Hours are read off the daily entries rather than typed, so the two can never disagree. */
@@ -64,11 +66,11 @@ function fieldsHtml(d){
    const longScale=g.opts.filter(o=>o.length>12).length>=2;
    const short=o=>o.toUpperCase()==='N/A'?'N/A':String(g.opts.filter(x=>x.toUpperCase()!=='N/A').indexOf(o)+1);
    const legend=longScale?`<p class="scale-legend">${g.opts.map(o=>o.toUpperCase()==='N/A'?'N/A = not applicable':`<b>${short(o)}</b> = ${esc(o.toLowerCase())}`).join(' · ')}</p>`:'';
-   const head=g.opts.map(o=>`<th scope="col"${longScale?` title="${esc(o)}"`:''}>${longScale?short(o):esc(o)}</th>`).join('');
+   const head=g.opts.map(o=>`<th scope="col"${longScale?` title="${esc(us(o))}"`:''}>${longScale?short(us(o)):esc(us(o))}</th>`).join('');
    const rows=g.items.map(([v,i])=>{
     const val=d.body[v.label];
     return `<tr><th scope="row">${esc((isStudent()&&v.ask)?v.ask:v.label)}${v.required?'<span class="req-mark" title="Required"> *</span>':''}</th>`+
-     g.opts.map(o=>`<td><label><input type="radio" name="f${i}" value="${esc(o)}" ${val===o?'checked':''}><span class="sr-only">${esc(o)}</span></label></td>`).join('')+'</tr>';
+     g.opts.map(o=>`<td><label><input type="radio" name="f${i}" value="${esc(o)}" ${val===o?'checked':''}><span class="sr-only">${esc(us(o))}</span></label></td>`).join('')+'</tr>';
    }).join('');
    return `<div class="field">${legend}<div class="scale-wrap"><table class="grid-scale"><thead><tr><th scope="col">Question</th>${head}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }
@@ -82,15 +84,15 @@ function oneField(d,v,i){
   /* Verified student data is shown, not asked for. The value still submits, so the stored answer
      always matches the record the university holds. */
   if((d.locked||[]).includes(v.label))
-   return `<div class="field locked"><label for="${id}">${esc(v.label)}</label><input id="${id}" class="input derived" type="text" value="${esc(val)}" readonly aria-readonly="true"><span class="derived-note">${icon('lock','sm')}from your AURAK student record, so you cannot change it here</span></div>`;
+   return `<div class="field locked"><label for="${id}">${esc(us(v.label))}</label><input id="${id}" class="input derived" type="text" value="${esc(val)}" readonly aria-readonly="true"><span class="derived-note">${icon('lock','sm')}from your AURAK student record, so you cannot change it here</span></div>`;
   if(v.kind==='timesheet')return `<div class="field"><span class="lab">Daily entries${opt}</span><div id="times" class="stack tight">${(val?.length?val:[{}]).map(timesRow).join('')}</div><div><button type="button" class="btn sm" data-add>Add a day</button></div></div>`;
-  if(v.kind==='check')return `<div class="field"><label class="check"><input id="${id}" type="checkbox" ${val?'checked':''}><span>${esc(v.label)}${opt}</span></label></div>`;
+  if(v.kind==='check')return `<div class="field"><label class="check"><input id="${id}" type="checkbox" ${val?'checked':''}><span>${esc(us(v.label))}${opt}</span></label></div>`;
   let input;
-  if(v.kind==='select')input=`<select id="${id}"><option value="">Choose…</option>${v.options.map(o=>`<option ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  if(v.kind==='select')input=`<select id="${id}"><option value="">Choose…</option>${v.options.map(o=>`<option value="${esc(o)}" ${val===o?'selected':''}>${esc(us(o))}</option>`).join('')}</select>`;
   else if(v.kind==='text')input=`<textarea id="${id}">${esc(val)}</textarea>`;
   else if(v.kind==='line')input=`<input id="${id}" type="text" value="${esc(val)}">`;
   else input=`<input id="${id}" type="${v.kind==='score'?'number':v.kind}"${v.kind==='score'?' min="0" max="100" step="any"':''} value="${esc(val)}">`;
-  return `<div class="field"><label for="${id}">${esc(ask)}${opt}</label>${input}</div>`;
+  return `<div class="field"><label for="${id}">${esc(us(ask))}${opt}</label>${input}</div>`;
  }
 }
 function collectBody(root,d){
@@ -135,14 +137,14 @@ function historyHtml(d){
 }
 function infoCard(d){
  const asof=S.asof||new Date().toISOString().slice(0,10),due=d.plan.due?dueInfo({due:d.plan.due,state:d.state},asof):null;
- return `<section class="card"><h2>Requirements</h2><dl class="kv"><dt>Deadline</dt><dd>${d.plan.due?fmtDate(d.plan.due)+(due&&due.cls?' '+pill(due.text,due.cls):''):'Not yet published'}</dd><dt>Prepared by</dt><dd>${esc(d.owner)}</dd><dt>Reviewed by</dt><dd>${d.review.length?esc(d.review.join(' → ')):'No reviewer'}</dd><dt>Uploads</dt><dd>${d.uploads.length?esc(d.uploads.join(', ')):'None required'}</dd></dl>${d.plan.details&&!d.plan.details.startsWith('Session or')?`<p class="small" style="margin-top:12px"><b>Schedule and instructions</b><br>${esc(d.plan.details)}</p>`:'<p class="small muted" style="margin-top:12px">Session details have not been published yet.</p>'}${isPrep(d)?`<p class="small muted"><b>Make-up:</b> ${esc(d.plan.makeup)}</p>`:''}</section>`;
+ return `<section class="card"><h2>Requirements</h2><dl class="kv"><dt>Deadline</dt><dd>${d.plan.due?fmtDate(d.plan.due)+(due&&due.cls?' '+pill(due.text,due.cls):''):'Not yet published'}</dd><dt>Prepared by</dt><dd>${esc(d.owner)}</dd><dt>Reviewed by</dt><dd>${d.review.length?esc(d.review.join(' → ')):'No reviewer'}</dd><dt>Uploads</dt><dd>${d.uploads.length?esc(d.uploads.join(', ')):'None required'}</dd></dl>${d.plan.details&&!d.plan.details.startsWith('Session or')?`<p class="small" style="margin-top:12px"><b>Schedule and instructions</b><br>${esc(us(d.plan.details))}</p>`:'<p class="small muted" style="margin-top:12px">Session details have not been published yet.</p>'}${isPrep(d)?`<p class="small muted"><b>Make-up:</b> ${esc(us(d.plan.makeup))}</p>`:''}</section>`;
 }
 function planPanel(d){
  if(!(isARISE()))return '';
- return `<details class="fold"><summary>Publish schedule and instructions</summary><div class="form" style="padding:var(--s4)"><div class="field"><label for="plan">Session date and time, venue, approved content and instructions</label><textarea id="plan">${esc(d.plan.details.startsWith('Session')?'':d.plan.details)}</textarea></div><div class="field"><label for="due">Deadline</label><input id="due" type="date" value="${esc(d.plan.due)}"></div><div class="field"><label for="makeup">Approved make-up or reassessment instructions</label><textarea id="makeup">${esc(d.plan.makeup)}</textarea></div><div><button class="btn" type="button" data-plan>Publish for this course and term</button></div></div></details>`;
+ return `<details class="fold"><summary>Publish schedule and instructions</summary><div class="form" style="padding:var(--s4)"><div class="field"><label for="plan">Session date and time, venue, approved content and instructions</label><textarea id="plan">${esc(d.plan.details.startsWith('Session')?'':d.plan.details)}</textarea></div><div class="field"><label for="due">Deadline</label><input id="due" type="date" value="${esc(d.plan.due)}"></div><div class="field"><label for="makeup">Approved make-up or reassessment instructions</label><textarea id="makeup">${esc(us(d.plan.makeup))}</textarea></div><div><button class="btn" type="button" data-plan>Publish for this course and term</button></div></div></details>`;
 }
 function resourcesHtml(d){
- return (d.resources||[]).map(r=>`<section class="card"><h3>${esc(r.title)}</h3><p class="small">${esc(r.instructions)}</p>${r.video_url?.startsWith('https://')?`<p><a href="${esc(r.video_url)}" target="_blank" rel="noopener">Open learning material</a></p>`:''}${isStudent()?`<div class="field"><label for="q${r.resource_id}">${esc(r.question)}</label><select id="q${r.resource_id}">${JSON.parse(r.options).map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('')}</select></div><div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-quiz="${r.resource_id}">Check answer</button><span id="answer${r.resource_id}" role="status" class="small"></span></div>`:''}</section>`).join('');
+ return (d.resources||[]).map(r=>`<section class="card"><h3>${esc(us(r.title))}</h3><p class="small">${esc(us(r.instructions))}</p>${r.video_url?.startsWith('https://')?`<p><a href="${esc(r.video_url)}" target="_blank" rel="noopener">Open learning material</a></p>`:''}${isStudent()?`<div class="field"><label for="q${r.resource_id}">${esc(us(r.question))}</label><select id="q${r.resource_id}">${JSON.parse(r.options).map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('')}</select></div><div class="actions" style="margin-top:8px"><button class="btn sm" type="button" data-quiz="${r.resource_id}">Check answer</button><span id="answer${r.resource_id}" role="status" class="small"></span></div>`:''}</section>`).join('');
 }
 
 /* ---------- Banners ---------- */
@@ -163,7 +165,7 @@ function banners(d,ctx){
 /* ---------- Layout ---------- */
 function factsHtml(d){
  const keep=['Application ID','Student ID','School','Programme','Course','Term','Host','Placement role','Placement dates'];
- return `<div class="facts">${keep.filter(k=>d.header[k]).map(k=>`<div class="fact"><div class="k">${esc(k)}</div><div class="v">${esc(d.header[k])}</div></div>`).join('')}</div>`;
+ return `<div class="facts">${keep.filter(k=>d.header[k]).map(k=>`<div class="fact"><div class="k">${esc(us(k))}</div><div class="v">${esc(d.header[k])}</div></div>`).join('')}</div>`;
 }
 function decisionPanel(d){
  const prep=isPrep(d)&&S.me.role==='ARISE Manager';
